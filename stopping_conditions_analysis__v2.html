@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>発散プロセスの停止条件と反復的探索の数理</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+Pro:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 2.5rem;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+
+        .paper {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 4.5rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 7px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--success));
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 3.8rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 2.6rem;
+            color: var(--primary);
+            margin: 3.5rem 0 1.8rem 0;
+            font-weight: 700;
+            padding-left: 1.5rem;
+            border-left: 6px solid var(--secondary);
+        }
+
+        h3 {
+            font-family: 'Merriweather', serif;
+            font-size: 1.9rem;
+            color: var(--secondary);
+            margin: 2.5rem 0 1.2rem 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-bottom: 3.5rem;
+            line-height: 1.8;
+        }
+
+        .problem-statement {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 4px solid var(--accent);
+            border-radius: 16px;
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+
+        .problem-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .problem-content {
+            line-height: 2;
+            font-size: 1.1rem;
+            color: #78350f;
+        }
+
+        .math-section {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            border-left: 6px solid var(--secondary);
+        }
+
+        .formula-box {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.05rem;
+            line-height: 2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .formula-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 1.2rem;
+        }
+
+        .explanation {
+            background: #f8fafc;
+            border-left: 4px solid var(--text-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            line-height: 1.9;
+        }
+
+        .stopping-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+            margin: 2.5rem 0;
+        }
+
+        .stopping-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            border: 3px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stopping-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+            border-color: var(--secondary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .card-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-content {
+            line-height: 1.9;
+            font-size: 1.05rem;
+        }
+
+        .iterative-model {
+            background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+            border-radius: 16px;
+            padding: 3rem;
+            margin: 3rem 0;
+            border: 3px solid var(--purple);
+        }
+
+        .sdm-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .sdm-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .sdm-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--purple);
+        }
+
+        .process-flow {
+            margin: 2rem 0;
+        }
+
+        .flow-step {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .flow-step-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.05));
+            border: 4px solid var(--success);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .highlight-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .algorithm-box {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            color: #e2e8f0;
+            font-family: 'Fira Code', monospace;
+            overflow-x: auto;
+        }
+
+        .algo-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 1.5rem;
+        }
+
+        .algo-code {
+            line-height: 1.9;
+            font-size: 0.95rem;
+        }
+
+        .keyword { color: #60a5fa; }
+        .comment { color: #94a3b8; }
+        .function { color: #34d399; }
+        .string { color: #fbbf24; }
+        .number { color: #fb923c; }
+
+        .visualization {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .viz-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        
+        .nav-home-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-home-button:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+
+        @media (max-width: 1200px) {
+            .sdm-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+        <div class="paper">
+            <h1>発散プロセスの停止条件と反復的探索の数理</h1>
+            <p class="subtitle">
+                Stopping Conditions for Divergent Processes and Mathematics of Iterative Exploration<br>
+                慶應SDMモデルと情報幾何学的定式化の統合
+            </p>
+
+            <div class="problem-statement">
+                <div class="problem-title">
+                    <span style="font-size: 2.5rem;">❓</span>
+                    立さんからの本質的問い
+                </div>
+                <div class="problem-content">
+                    <strong>問題提起：</strong><br>
+                    実際の人間の創造活動（例：慶應SDMのイノベーティブ思考法）では：<br><br>
+                    
+                    1. <strong>時間的・物理的制約</strong>がある<br>
+                    2. 発散プロセスは<strong>「適当なところで止める」</strong>必要がある<br>
+                    3. <strong>反復的・漸近的</strong>に解に近づく（1回で終わらない）<br><br>
+                    
+                    しかし、前回の定式化では：<br>
+                    • 発散プロセスの<strong>停止条件</strong>が明示されていない<br>
+                    • 「n個サンプリングする」とあるが、<strong>なぜn個で十分か</strong>の理論的根拠がない<br>
+                    • <strong>反復的プロセス</strong>（発散→収束→評価→再発散）が表現されていない<br><br>
+                    
+                    <span style="font-weight: 700; color: #92400e; font-size: 1.2rem;">
+                        → これらをどう数学的に定式化すべきか？
+                    </span>
+                </div>
+            </div>
+
+            <h2>1. 慶應SDMイノベーティブ思考法の構造</h2>
+
+            <div class="sdm-comparison">
+                <div class="sdm-card">
+                    <div class="sdm-title">慶應SDMモデル（前野隆司先生ら）</div>
+                    
+                    <div class="process-flow">
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 1: 問いの生成 (Questioning)</div>
+                            本質的な問いを立てる<br>
+                            「どうすれば〜できるか？」
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 2: 発散プロセス (Divergence)</div>
+                            問いをトリガーに多様なアイデア生成<br>
+                            ブレーンストーミング、マインドマップ
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 3: 収束プロセス (Convergence)</div>
+                            アイデアの統合・選択・構造化<br>
+                            KJ法、親和図法
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 4: 評価 (Evaluation)</div>
+                            結果の妥当性・実現可能性の検証<br>
+                            不十分なら再度問いを生成
+                        </div>
+                    </div>
+                    
+                    <div style="background: #fef3c7; padding: 1.5rem; border-radius: 10px; margin-top: 1.5rem;">
+                        <strong style="color: #92400e;">反復的構造:</strong><br>
+                        このサイクルを<strong>何度も繰り返し</strong>、漸近的に最適解に近づく
+                    </div>
+                </div>
+
+                <div class="sdm-card">
+                    <div class="sdm-title">情報幾何学的再定式化（提案）</div>
+                    
+                    <div class="process-flow">
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 1: 探索空間の設定</div>
+                            多様体M<sup>(k)</sup>の定義（k回目）<br>
+                            初期: M<sup>(0)</sup> = 全空間
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 2: 発散（サンプリング）</div>
+                            p<sub>0</sub><sup>(k)</sup>(θ) でサンプリング<br>
+                            停止条件Cを満たすまで継続
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 3: 収束（最適化）</div>
+                            Fisher計量に基づく測地線探索<br>
+                            θ*<sup>(k)</sup> に収束
+                        </div>
+                        
+                        <div class="flow-step">
+                            <div class="flow-step-title">Step 4: 評価・更新</div>
+                            L(θ*<sup>(k)</sup>) を評価<br>
+                            M<sup>(k+1)</sup> を θ*<sup>(k)</sup> 周辺に絞る
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e0f2fe; padding: 1.5rem; border-radius: 10px; margin-top: 1.5rem;">
+                        <strong style="color: #1e40af;">ベイズ的更新:</strong><br>
+                        事後分布が次回の事前分布に<br>
+                        p<sup>(k+1)</sup>(θ) ∝ p<sup>(k)</sup>(θ) · L(θ|data)
+                    </div>
+                </div>
+            </div>
+
+            <h2>2. 発散プロセスの停止条件：6つのアプローチ</h2>
+
+            <div class="stopping-grid">
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">1</div>
+                        <div class="card-title">固定サンプル数</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        事前に決めたn個のサンプルを取得したら停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₁: |S| = n<br>
+                        S = {θ₁, θ₂, ..., θₙ}<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • シンプルで実装容易<br>
+                        • 計算コスト予測可能<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • nの理論的根拠がない<br>
+                        • 多様体Mの複雑さ無視<br>
+                        • 非効率の可能性
+                    </div>
+                </div>
+
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">2</div>
+                        <div class="card-title">被覆率基準</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        多様体Mの一定割合がカバーされたら停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₂: Coverage(S, M) ≥ α<br><br>
+                        
+                        Coverage(S, M) = Vol(∪<sub>i</sub> B<sub>ε</sub>(θᵢ)) / Vol(M)<br><br>
+                        
+                        B<sub>ε</sub>(θ): θを中心とする半径εの球<br>
+                        α: 目標被覆率（例: 0.9）<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • 探索の「完全性」を保証<br>
+                        • 幾何学的に妥当<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • Vol(M)の計算が困難<br>
+                        • 高次元で計算コスト大
+                    </div>
+                </div>
+
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">3</div>
+                        <div class="card-title">情報利得基準</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        新しいサンプルから得られる情報が閾値以下になったら停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₃: IG(θ<sub>n+1</sub> | S<sub>n</sub>) < ε<sub>IG</sub><br><br>
+                        
+                        情報利得:<br>
+                        IG(θ | S) = H[p<sub>S∪{θ}</sub>] - H[p<sub>S</sub>]<br><br>
+                        
+                        H[p<sub>S</sub>]: サンプル集合Sから推定される分布のエントロピー<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • 「新規性」を定量化<br>
+                        • 適応的な停止<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • エントロピー推定が必要<br>
+                        • 閾値ε<sub>IG</sub>の設定が困難
+                    </div>
+                </div>
+
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">4</div>
+                        <div class="card-title">時間・コスト制約</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        利用可能な時間・コストの上限に達したら停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₄: t > t<sub>max</sub> または Cost > C<sub>max</sub><br><br>
+                        
+                        t: 経過時間<br>
+                        Cost: 累積コスト<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • 実用的で必須<br>
+                        • リソース管理が容易<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • 探索の質を保証しない<br>
+                        • 「最適停止」ではない<br><br>
+                        
+                        <strong>備考:</strong><br>
+                        実務では他の基準と<strong>組み合わせて使用</strong>
+                    </div>
+                </div>
+
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">5</div>
+                        <div class="card-title">相転移前兆検出</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        発散から収束への遷移が始まったら停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₅: Var[θ<sub>new</sub>] < β · Var[θ<sub>initial</sub>]<br><br>
+                        
+                        または秩序パラメータψの変化:<br>
+                        dψ/dt > ψ<sub>threshold</sub><br><br>
+                        
+                        <strong>物理的解釈:</strong><br>
+                        • サンプルが特定領域に集中し始める<br>
+                        • 「確信」が芽生え始める<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • 発散→収束の自然な遷移<br>
+                        • 創造プロセスに即している<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • 閾値の設定が問題依存
+                    </div>
+                </div>
+
+                <div class="stopping-card">
+                    <div class="card-header">
+                        <div class="card-number">6</div>
+                        <div class="card-title">ベイズ最適停止</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>定義:</strong><br>
+                        期待効用を最大化する点で停止<br><br>
+                        
+                        <strong>停止条件:</strong><br>
+                        C₆: E[U(stop)] > E[U(continue)]<br><br>
+                        
+                        期待効用:<br>
+                        E[U(stop)] = E[Reward(θ*)] - Cost(|S|)<br>
+                        E[U(continue)] = E[Reward(θ*<sub>future</sub>)] - Cost(|S|+1)<br><br>
+                        
+                        <strong>長所:</strong><br>
+                        • 理論的に最適<br>
+                        • コストと報酬のトレードオフを考慮<br><br>
+                        
+                        <strong>短所:</strong><br>
+                        • 報酬関数の事前知識が必要<br>
+                        • 計算コストが高い
+                    </div>
+                </div>
+            </div>
+
+            <h2>3. 反復的プロセスの定式化</h2>
+
+            <div class="iterative-model">
+                <h3 style="color: var(--purple); margin-top: 0;">ベイズ的反復探索モデル</h3>
+
+                <div class="math-section" style="background: white; border-color: var(--purple);">
+                    <div class="formula-box">
+                        <div class="formula-title">第k回目の反復</div>
+                        
+                        <strong>1. 事前分布の設定:</strong><br>
+                        p<sup>(k)</sup>(θ) = 前回の事後分布（k > 0 の場合）<br>
+                        p<sup>(0)</sup>(θ) = Uniform(M)（初回）<br><br>
+                        
+                        <strong>2. 発散（サンプリング）:</strong><br>
+                        S<sup>(k)</sup> = {θ₁<sup>(k)</sup>, ..., θ<sub>n<sub>k</sub></sub><sup>(k)</sup>} ~ p<sup>(k)</sup>(θ)<br>
+                        停止条件: C<sub>stop</sub><sup>(k)</sup> を満たすまで<br><br>
+                        
+                        <strong>3. 収束（最適化）:</strong><br>
+                        θ*<sup>(k)</sup> = argmin<sub>θ</sub> L(θ | S<sup>(k)</sup>)<br>
+                        自然勾配法で測地線探索<br><br>
+                        
+                        <strong>4. 評価:</strong><br>
+                        L<sup>(k)</sup> = L(θ*<sup>(k)</sup>)<br><br>
+                        
+                        <strong>5. 収束判定:</strong><br>
+                        |L<sup>(k)</sup> - L<sup>(k-1)</sup>| < ε<sub>convergence</sub> → 終了<br>
+                        そうでなければ → Step 6<br><br>
+                        
+                        <strong>6. 事後分布の更新（次回の事前分布）:</strong><br>
+                        p<sup>(k+1)</sup>(θ) ∝ p<sup>(k)</sup>(θ) · exp(-λL(θ | data<sup>(k)</sup>))<br><br>
+                        
+                        λ: 学習率（徐々に増加させ、探索範囲を狭める）
+                        
+                        <div class="explanation">
+                            <strong>鍵となる洞察:</strong><br>
+                            各反復で、探索空間が「良い領域」に絞られていく。<br>
+                            p<sup>(k+1)</sup>(θ) は θ*<sup>(k)</sup> の周辺に集中 → 局所的な精密探索<br>
+                            これが「漸近的に最適解に近づく」メカニズム
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formula-box" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: var(--accent);">
+                    <div class="formula-title" style="color: #92400e;">探索範囲の縮小（Shrinking Support）</div>
+                    
+                    各反復kでの探索範囲（サポート）:<br>
+                    Supp(p<sup>(k)</sup>) ⊂ Supp(p<sup>(k-1)</sup>)<br><br>
+                    
+                    体積の減少:<br>
+                    Vol(Supp(p<sup>(k)</sup>)) = γ<sup>k</sup> · Vol(M)<br>
+                    γ < 1: 縮小率<br><br>
+                    
+                    典型的には: γ ≈ 0.5 〜 0.8<br>
+                    （反復ごとに探索範囲が半分〜8割に縮小）
+                    
+                    <div class="explanation" style="background: white;">
+                        <strong>実例（慶應SDMでの観察）:</strong><br>
+                        • 1回目: 100個のアイデア（広範囲）<br>
+                        • 2回目: 30個のアイデア（有望領域に集中）<br>
+                        • 3回目: 10個のアイデア（最終候補の精緻化）<br><br>
+                        
+                        これは γ ≈ 0.3 〜 0.5 に相当
+                    </div>
+                </div>
+            </div>
+
+            <h2>4. 実装可能なアルゴリズム</h2>
+
+            <div class="algorithm-box">
+                <div class="algo-header">Algorithm: Adaptive Divergent-Convergent Iteration (ADCI)</div>
+                <div class="algo-code">
+<span class="comment"># 入力: 問題定義 problem, 損失関数 L, 最大反復数 K_max</span>
+<span class="comment"># 出力: 最適解 θ*</span>
+
+<span class="keyword">function</span> <span class="function">ADCI</span>(problem, L, K_max):
+    <span class="comment"># 初期化</span>
+    M = <span class="function">define_manifold</span>(problem)  <span class="comment"># 多様体の定義</span>
+    p<sup>(0)</sup> = <span class="function">Uniform</span>(M)  <span class="comment"># 一様事前分布</span>
+    L_best = <span class="number">∞</span>
+    θ_best = <span class="keyword">None</span>
+    
+    <span class="keyword">for</span> k = <span class="number">0</span> <span class="keyword">to</span> K_max:
+        <span class="comment"># ===== Phase 1: 発散（適応的サンプリング）=====</span>
+        S<sup>(k)</sup> = []
+        n = <span class="number">0</span>
+        <span class="keyword">while</span> <span class="keyword">not</span> <span class="function">stopping_condition</span>(S<sup>(k)</sup>, p<sup>(k)</sup>):
+            θ_new = <span class="function">sample</span>(p<sup>(k)</sup>)  <span class="comment"># 事前分布からサンプリング</span>
+            S<sup>(k)</sup>.<span class="function">append</span>(θ_new)
+            n = n + <span class="number">1</span>
+            
+            <span class="comment"># 複数の停止条件をチェック</span>
+            <span class="keyword">if</span> n >= n_max:  <span class="comment"># 条件1: 最大サンプル数</span>
+                <span class="keyword">break</span>
+            <span class="keyword">if</span> <span class="function">information_gain</span>(θ_new, S<sup>(k)</sup>) < ε_IG:  <span class="comment"># 条件3: 情報利得</span>
+                <span class="keyword">break</span>
+            <span class="keyword">if</span> <span class="function">time_elapsed</span>() > t_max:  <span class="comment"># 条件4: 時間制約</span>
+                <span class="keyword">break</span>
+        
+        <span class="function">print</span>(<span class="string">f"Iteration {k}: {n} samples collected"</span>)
+        
+        <span class="comment"># ===== Phase 2: 収束（自然勾配最適化）=====</span>
+        θ*<sup>(k)</sup> = <span class="function">natural_gradient_descent</span>(S<sup>(k)</sup>, L, M)
+        L<sup>(k)</sup> = <span class="function">L</span>(θ*<sup>(k)</sup>)
+        
+        <span class="comment"># ===== Phase 3: 評価・更新 =====</span>
+        <span class="keyword">if</span> L<sup>(k)</sup> < L_best:
+            L_best = L<sup>(k)</sup>
+            θ_best = θ*<sup>(k)</sup>
+        
+        <span class="comment"># 収束判定</span>
+        <span class="keyword">if</span> k > <span class="number">0</span> <span class="keyword">and</span> |L<sup>(k)</sup> - L<sup>(k-1)</sup>| < ε_convergence:
+            <span class="function">print</span>(<span class="string">f"Converged at iteration {k}"</span>)
+            <span class="keyword">break</span>
+        
+        <span class="comment"># 事後分布の更新（次回の事前分布）</span>
+        λ = λ_initial × (1 + k)  <span class="comment"># 学習率を徐々に増加</span>
+        p<sup>(k+1)</sup> = <span class="function">bayesian_update</span>(p<sup>(k)</sup>, L, θ*<sup>(k)</sup>, λ)
+        
+        <span class="comment"># 探索範囲の縮小を確認</span>
+        shrinkage = <span class="function">compute_shrinkage</span>(p<sup>(k+1)</sup>, p<sup>(k)</sup>)
+        <span class="function">print</span>(<span class="string">f"Search space shrinkage: {shrinkage:.2%}"</span>)
+    
+    <span class="keyword">return</span> θ_best, L_best
+
+<span class="comment"># ===== 停止条件の実装例 =====</span>
+<span class="keyword">function</span> <span class="function">stopping_condition</span>(S, p):
+    <span class="comment"># 複数の基準を組み合わせ</span>
+    <span class="keyword">if</span> <span class="function">len</span>(S) == <span class="number">0</span>:
+        <span class="keyword">return</span> <span class="keyword">False</span>
+    
+    <span class="comment"># 被覆率チェック（近似）</span>
+    coverage = <span class="function">estimate_coverage</span>(S, p)
+    <span class="keyword">if</span> coverage > coverage_threshold:
+        <span class="keyword">return</span> <span class="keyword">True</span>
+    
+    <span class="comment"># 分散の減少チェック（相転移の兆候）</span>
+    <span class="keyword">if</span> <span class="function">len</span>(S) >= <span class="number">10</span>:  <span class="comment"># 最低サンプル数</span>
+        recent_var = <span class="function">variance</span>(S[-<span class="number">10</span>:])  <span class="comment"># 直近10サンプル</span>
+        initial_var = <span class="function">variance</span>(S[:<span class="number">10</span>])   <span class="comment"># 最初の10サンプル</span>
+        <span class="keyword">if</span> recent_var < <span class="number">0.3</span> × initial_var:  <span class="comment"># 分散が70%減少</span>
+            <span class="keyword">return</span> <span class="keyword">True</span>
+    
+    <span class="keyword">return</span> <span class="keyword">False</span>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <div class="highlight-title">
+                    <span style="font-size: 2.5rem;">💡</span>
+                    統合的理解：停止条件の本質
+                </div>
+                <div style="line-height: 2; font-size: 1.1rem; color: #047857;">
+                    発散プロセスの停止は、以下の<strong>3つの視点</strong>から決定される：<br><br>
+                    
+                    <strong>1. 情報理論的視点</strong><br>
+                    「新しい情報が得られなくなったら止める」<br>
+                    → 情報利得 IG(θ<sub>new</sub> | S) < ε<br><br>
+                    
+                    <strong>2. 幾何学的視点</strong><br>
+                    「多様体Mの十分な範囲を探索したら止める」<br>
+                    → 被覆率 Coverage(S, M) ≥ α<br><br>
+                    
+                    <strong>3. 実用的視点</strong><br>
+                    「時間・コストが尽きたら止める」<br>
+                    → t > t_max または Cost > C_max<br><br>
+                    
+                    <strong>最適な停止:</strong><br>
+                    これら3つを<strong>組み合わせた複合基準</strong>を使う：<br>
+                    C_stop = (IG < ε) OR (Coverage ≥ α) OR (t > t_max)<br><br>
+                    
+                    <span style="font-weight: 700; color: #065f46; font-size: 1.25rem;">
+                        → 「どれか一つでも満たせば停止」が実用的！
+                    </span>
+                </div>
+            </div>
+
+            <h2>5. 慶應SDMモデルへの適用例</h2>
+
+            <div class="visualization">
+                <div class="viz-title">実際のイノベーションプロジェクトでの反復プロセス</div>
+                
+                <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 2.5rem; border-radius: 12px; margin: 2rem 0;">
+                    <h3 style="color: var(--secondary); margin-top: 0;">例：新サービス開発プロジェクト</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem;">
+                        <div style="background: white; padding: 1.5rem; border-radius: 10px; border-left: 5px solid #10b981;">
+                            <strong style="color: #065f46; display: block; margin-bottom: 1rem;">第1回反復</strong>
+                            <div style="line-height: 1.8; font-size: 0.95rem;">
+                                <strong>問い:</strong> 「どんな新サービスが可能か？」<br><br>
+                                <strong>発散:</strong><br>
+                                • 120個のアイデア生成<br>
+                                • 5つの観点から探索<br>
+                                • 停止: 2時間経過<br><br>
+                                <strong>収束:</strong><br>
+                                • KJ法で10グループに分類<br>
+                                • 3つの方向性に絞る<br><br>
+                                <strong>評価:</strong><br>
+                                「まだ抽象的すぎる」→ 再探索
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; padding: 1.5rem; border-radius: 10px; border-left: 5px solid #3b82f6;">
+                            <strong style="color: #1e40af; display: block; margin-bottom: 1rem;">第2回反復</strong>
+                            <div style="line-height: 1.8; font-size: 0.95rem;">
+                                <strong>問い:</strong> 「方向性Aを具体化するには？」<br><br>
+                                <strong>発散:</strong><br>
+                                • 35個のアイデア生成<br>
+                                • 方向性A周辺に集中<br>
+                                • 停止: 新規性低下検出<br><br>
+                                <strong>収束:</strong><br>
+                                • 5つの具体案に絞る<br>
+                                • 実現可能性を評価<br><br>
+                                <strong>評価:</strong><br>
+                                「技術的課題あり」→ 再探索
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; padding: 1.5rem; border-radius: 10px; border-left: 5px solid #f59e0b;">
+                            <strong style="color: #92400e; display: block; margin-bottom: 1rem;">第3回反復</strong>
+                            <div style="line-height: 1.8; font-size: 0.95rem;">
+                                <strong>問い:</strong> 「技術的課題をどう解決？」<br><br>
+                                <strong>発散:</strong><br>
+                                • 12個の解決策を探索<br>
+                                • 既存技術の組み合わせ<br>
+                                • 停止: 有望案が複数出現<br><br>
+                                <strong>収束:</strong><br>
+                                • 最適な解決策を選択<br>
+                                • 詳細仕様を決定<br><br>
+                                <strong>評価:</strong><br>
+                                「実装可能」→ <strong>完了</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: #fef3c7; border-radius: 10px;">
+                        <strong style="color: #92400e;">観察される停止パターン:</strong><br><br>
+                        <div style="line-height: 1.9; color: #78350f;">
+                            • 第1回: <strong>時間制約</strong>で停止（2時間）<br>
+                            • 第2回: <strong>情報利得の低下</strong>で停止（新規アイデアが出なくなった）<br>
+                            • 第3回: <strong>相転移検出</strong>で停止（有望案への収束が始まった）<br><br>
+                            
+                            → 回を追うごとに、<strong>より「賢い」停止基準</strong>を使用
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>6. 結論：停止条件の実装指針</h2>
+
+            <div class="highlight-box" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.05)); border-color: var(--secondary);">
+                <div class="highlight-title" style="color: #1e40af;">
+                    <span style="font-size: 2.5rem;">🎯</span>
+                    実践的推奨事項
+                </div>
+                <div style="line-height: 2; font-size: 1.05rem; color: #1e3a8a;">
+                    <strong>1. 複合停止基準を使用</strong><br>
+                    単一の基準ではなく、3〜4つの基準を<strong>OR条件</strong>で組み合わせる：<br>
+                    • 最大サンプル数（n_max）<br>
+                    • 情報利得閾値（ε_IG）<br>
+                    • 時間制約（t_max）<br>
+                    • 分散減少率（相転移検出）<br><br>
+                    
+                    <strong>2. 反復ごとに停止基準を調整</strong><br>
+                    • 初回: 時間制約を優先（広範囲探索）<br>
+                    • 中盤: 情報利得を重視（効率的探索）<br>
+                    • 終盤: 相転移検出を使用（精密探索）<br><br>
+                    
+                    <strong>3. ベイズ更新で探索空間を絞る</strong><br>
+                    p<sup>(k+1)</sup>(θ) ∝ p<sup>(k)</sup>(θ) · exp(-λL(θ))<br>
+                    λを反復ごとに増加 → 探索範囲が縮小 → サンプル数も減少<br><br>
+                    
+                    <strong>4. メタ学習で最適化</strong><br>
+                    過去のプロジェクトから、<strong>最適な停止パラメータ</strong>を学習：<br>
+                    • n_max, ε_IG, t_max の推奨値<br>
+                    • 問題の複雑さに応じた調整<br><br>
+                    
+                    <span style="font-weight: 700; color: #1e40af; font-size: 1.25rem;">
+                        → これにより、「適当なところで止める」が「最適なところで止める」になる！
+                    </span>
+                </div>
+            </div>
+
+            <div style="margin-top: 4rem; padding-top: 2.5rem; border-top: 3px solid var(--border); color: var(--text-light); line-height: 1.9;">
+                <strong style="color: var(--primary); font-size: 1.15rem;">著者:</strong> 片山 立 (Ryu Katayama)<br>
+                Dream Architecting Workshop<br>
+                慶應SDM前野研究室 × 情報幾何学 × システムズエンジニアリング<br><br>
+                
+                <strong style="color: var(--primary);">謝辞:</strong> 慶應義塾大学大学院SDM研究科 前野隆司先生<br>
+                イノベーティブ思考法の実践知見に感謝<br><br>
+                
+                <em style="color: var(--secondary); font-size: 1.05rem;">
+                    「いつ止めるか」—それは単なる実務的制約ではなく、創造プロセスの本質的な問い。<br>
+                    情報幾何学が、停止の最適性に理論的根拠を与える。
+                </em>
+            </div>
+        </div>
+    </div>
+
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+</body>
+</html>

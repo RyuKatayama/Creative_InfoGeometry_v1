@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自由エネルギー原理・全脳アーキテクチャ・創造過程の統合的理解</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+Pro:wght@400;600;700&family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --friston: #dc2626;
+            --wba: #059669;
+            --creative: #7c3aed;
+            --unified: #ea580c;
+            --dark: #0f172a;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 3rem;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #dc2626, #7c3aed, #059669);
+            border-radius: 32px;
+            padding: 5rem;
+            margin-bottom: 4rem;
+            color: white;
+            box-shadow: 0 60px 140px rgba(0,0,0,0.7);
+        }
+
+        .hero h1 {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.8rem;
+            opacity: 0.95;
+            line-height: 1.8;
+        }
+
+        .paper {
+            background: var(--surface);
+            border-radius: 28px;
+            padding: 5rem;
+            margin-bottom: 4rem;
+            box-shadow: 0 50px 120px rgba(0,0,0,0.6);
+        }
+
+        h2 {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 3.2rem;
+            color: var(--dark);
+            margin: 4rem 0 2.5rem 0;
+            font-weight: 700;
+            border-left: 8px solid var(--unified);
+            padding-left: 2rem;
+        }
+
+        h3 {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 2.2rem;
+            margin: 3rem 0 1.5rem 0;
+            font-weight: 700;
+        }
+
+        .three-pillars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin: 4rem 0;
+        }
+
+        .pillar {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            border-top: 8px solid;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+        }
+
+        .pillar.friston { border-top-color: var(--friston); }
+        .pillar.wba { border-top-color: var(--wba); }
+        .pillar.creative { border-top-color: var(--creative); }
+
+        .pillar-title {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .pillar-title.friston { color: var(--friston); }
+        .pillar-title.wba { color: var(--wba); }
+        .pillar-title.creative { color: var(--creative); }
+
+        .fep-section {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 5px solid var(--friston);
+            border-radius: 24px;
+            padding: 4rem;
+            margin: 4rem 0;
+        }
+
+        .wba-section {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border: 5px solid var(--wba);
+            border-radius: 24px;
+            padding: 4rem;
+            margin: 4rem 0;
+        }
+
+        .integration-section {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 5px solid var(--unified);
+            border-radius: 24px;
+            padding: 4rem;
+            margin: 4rem 0;
+        }
+
+        .math-block {
+            background: white;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.05rem;
+            line-height: 2.2;
+        }
+
+        .formula-title {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 3rem 0;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #1e40af, #7c3aed);
+            color: white;
+            padding: 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .comparison-table td {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            line-height: 1.8;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.15), rgba(194, 65, 12, 0.05));
+            border: 5px solid var(--unified);
+            border-radius: 24px;
+            padding: 4rem;
+            margin: 4rem 0;
+        }
+
+        .insight-title {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #9a3412;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .researchers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .researcher-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            border-left: 6px solid;
+        }
+
+        .researcher-card.friston { border-left-color: var(--friston); }
+        .researcher-card.inui { border-left-color: #be123c; }
+        .researcher-card.yamakawa { border-left-color: var(--wba); }
+        .researcher-card.amari { border-left-color: #1e40af; }
+
+        
+        .nav-home-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-home-button:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+
+        @media (max-width: 1400px) {
+            .three-pillars,
+            .researchers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+        <div class="hero">
+            <h1>統合的理論フレームワーク</h1>
+            <p class="hero-subtitle">
+                自由エネルギー原理 × 全脳アーキテクチャ × 創造過程の情報幾何学<br>
+                Friston・乾・山川・甘利の理論的架橋
+            </p>
+        </div>
+
+        <div class="paper">
+            <h2>3つの研究領域の概要</h2>
+
+            <div class="three-pillars">
+                <div class="pillar friston">
+                    <div class="pillar-title friston">
+                        🧠 自由エネルギー原理<br>
+                        (Free Energy Principle)
+                    </div>
+                    <div style="line-height: 2; font-size: 1.05rem;">
+                        <strong>提唱者:</strong> Karl Friston (UCL)<br>
+                        <strong>日本:</strong> 乾敏郎（京都大学）<br><br>
+                        
+                        <strong>核心アイデア:</strong><br>
+                        生物システムは「自由エネルギー」を最小化することで環境に適応<br><br>
+                        
+                        <strong>キーワード:</strong><br>
+                        • 予測符号化<br>
+                        • Active Inference<br>
+                        • 変分ベイズ<br>
+                        • 内部モデル<br>
+                        • サプライズの最小化
+                    </div>
+                </div>
+
+                <div class="pillar wba">
+                    <div class="pillar-title wba">
+                        🤖 全脳アーキテクチャ<br>
+                        (Whole Brain Architecture)
+                    </div>
+                    <div style="line-height: 2; font-size: 1.05rem;">
+                        <strong>提唱者:</strong> 山川宏（全脳アーキテクチャ・イニシアティブ）<br><br>
+                        
+                        <strong>核心アイデア:</strong><br>
+                        脳の機能モジュール構造をAIシステムとして実装<br><br>
+                        
+                        <strong>キーワード:</strong><br>
+                        • 前頭前野（PFC）<br>
+                        • 海馬（HC）<br>
+                        • 大脳基底核（BG）<br>
+                        • デフォルトモードネットワーク（DMN）<br>
+                        • モジュール間の相互作用
+                    </div>
+                </div>
+
+                <div class="pillar creative">
+                    <div class="pillar-title creative">
+                        💡 創造過程の情報幾何学<br>
+                        (Our Framework)
+                    </div>
+                    <div style="line-height: 2; font-size: 1.05rem;">
+                        <strong>基盤:</strong> 甘利俊一（情報幾何学）<br>
+                        <strong>応用:</strong> 片山立（Dream Architecting）<br><br>
+                        
+                        <strong>核心アイデア:</strong><br>
+                        創造過程を確率多様体上の測地線探索として定式化<br><br>
+                        
+                        <strong>キーワード:</strong><br>
+                        • Fisher情報計量<br>
+                        • 自然勾配<br>
+                        • 多目的最適化<br>
+                        • パレート面<br>
+                        • 動的アテンション
+                    </div>
+                </div>
+            </div>
+
+            <h2>1. 自由エネルギー原理（FEP）との深い関連</h2>
+
+            <div class="fep-section">
+                <h3 style="color: var(--friston); margin-top: 0;">1.1 Fristonの自由エネルギー原理</h3>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--friston);">自由エネルギーの定義</div>
+                    
+                    自由エネルギー F:<br>
+                    F = E_q[log q(s) - log p(o, s)]<br><br>
+                    
+                    = E_q[log q(s)] - E_q[log p(o|s)] - log p(o)<br>
+                    = D_KL[q(s) || p(s|o)] - log p(o)<br><br>
+                    
+                    ここで:<br>
+                    • s: 隠れ状態（世界の状態）<br>
+                    • o: 観測<br>
+                    • q(s): 内部信念（近似事後分布）<br>
+                    • p(s|o): 真の事後分布<br>
+                    • p(o): 証拠（エビデンス）<br><br>
+                    
+                    目標: F を最小化<br>
+                    ⇔ サプライズ -log p(o) を最小化<br>
+                    ⇔ 予測精度を最大化
+                    
+                    <div style="background: #fef3c7; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #92400e;">FEPの核心:</strong><br>
+                        生物は「予想外の事態（サプライズ）」を最小化するように行動する。<br>
+                        これは、内部モデル q(s) と環境 p(o,s) のズレを小さくすることに等しい。
+                    </div>
+                </div>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--friston);">Active Inference</div>
+                    
+                    自由エネルギーの最小化:<br><br>
+                    
+                    1. 知覚的推論（Perception）:<br>
+                    &nbsp;&nbsp;&nbsp;∂q/∂t ∝ -∇_q F<br>
+                    &nbsp;&nbsp;&nbsp;信念 q(s) を更新して F を減少<br><br>
+                    
+                    2. 能動的推論（Action）:<br>
+                    &nbsp;&nbsp;&nbsp;∂a/∂t ∝ -∇_a F<br>
+                    &nbsp;&nbsp;&nbsp;行動 a を選択して観測 o を変え、F を減少<br><br>
+                    
+                    → 知覚と行動の両方で自由エネルギーを最小化！
+                    
+                    <div style="background: #fef3c7; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #92400e;">我々の議論との対応:</strong><br>
+                        • 知覚的推論 ⇔ 問題空間の理解（メタ²レベル）<br>
+                        • 能動的推論 ⇔ 探索行為が問題を変える（動的問題空間）<br>
+                        • 自由エネルギー最小化 ⇔ 価値関数の最適化
+                    </div>
+                </div>
+
+                <h3 style="color: var(--friston); margin-top: 3rem;">1.2 乾敏郎先生の予測符号化理論</h3>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--friston);">予測符号化（Predictive Coding）</div>
+                    
+                    階層的脳モデル:<br>
+                    レベル i での予測誤差:<br>
+                    ε_i = x_i - f_i(x_{i+1})<br><br>
+                    
+                    x_i: レベル i の表現<br>
+                    f_i: 上位レベルからの予測関数<br>
+                    x_{i+1}: 上位レベルの表現<br><br>
+                    
+                    学習:<br>
+                    最小化 Σ_i ||ε_i||²<br><br>
+                    
+                    → 脳は階層的に「予測と観測のズレ」を最小化
+                    
+                    <div style="background: #fef3c7; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #92400e;">創造過程との対応:</strong><br>
+                        • 予測 ⇔ アイデアの期待効果<br>
+                        • 観測 ⇔ 実際の評価・フィードバック<br>
+                        • 予測誤差の最小化 ⇔ アイデアの洗練<br><br>
+                        
+                        乾先生の研究は、FEPの神経科学的基盤を提供。<br>
+                        意識、注意、学習すべてが予測符号化で説明可能。
+                    </div>
+                </div>
+
+                <h3 style="color: var(--friston); margin-top: 3rem;">1.3 情報幾何学的視点からのFEP</h3>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--friston);">FEPと自然勾配</div>
+                    
+                    変分推論としてのFEP:<br>
+                    minimize_q F = D_KL[q(s) || p(s|o)]<br><br>
+                    
+                    信念空間（q(s)の多様体）上での最適化:<br>
+                    q^(t+1) = q^(t) - η G^(-1) ∇_q F<br><br>
+                    
+                    G: 信念空間のFisher情報計量<br>
+                    ∇_q F: 自由エネルギーの勾配<br><br>
+                    
+                    → FEPの最適化は自然勾配降下法と等価！
+                    
+                    <div style="background: #fef3c7; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #92400e;">深い洞察:</strong><br>
+                        FEPは、確率多様体上での測地線探索として理解できる。<br>
+                        「生物が自由エネルギーを最小化する」<br>
+                        = 「信念空間の多様体上で測地線に沿って最適点を探す」<br><br>
+                        
+                        <strong>まさに我々の創造過程モデルと同じ数学的構造！</strong>
+                    </div>
+                </div>
+            </div>
+
+            <h2>2. 全脳アーキテクチャ（WBA）との統合</h2>
+
+            <div class="wba-section">
+                <h3 style="color: var(--wba); margin-top: 0;">2.1 山川先生のWBA構想</h3>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--wba);">脳領域のモジュール化</div>
+                    
+                    主要な脳領域:<br><br>
+                    
+                    1. 前頭前野（PFC）: 計画、意思決定<br>
+                    &nbsp;&nbsp;&nbsp;M_PFC = {p_PFC(x|θ)}<br><br>
+                    
+                    2. 海馬（HC）: エピソード記憶、空間表現<br>
+                    &nbsp;&nbsp;&nbsp;M_HC = {p_HC(x|θ)}<br><br>
+                    
+                    3. 大脳基底核（BG）: 行動選択、強化学習<br>
+                    &nbsp;&nbsp;&nbsp;M_BG = {p_BG(x|θ)}<br><br>
+                    
+                    4. デフォルトモードネットワーク（DMN）: 内省、マインドワンダリング<br>
+                    &nbsp;&nbsp;&nbsp;M_DMN = {p_DMN(x|θ)}<br><br>
+                    
+                    5. 視床皮質系（TC）: 注意、意識<br>
+                    &nbsp;&nbsp;&nbsp;M_TC = {p_TC(x|θ)}
+                    
+                    <div style="background: #d1fae5; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #065f46;">各領域が確率多様体を構成！</strong><br>
+                        WBAの各モジュールを、確率分布の多様体として定式化できる。
+                    </div>
+                </div>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--wba);">統合多様体（前日の議論から）</div>
+                    
+                    創造過程の統合多様体:<br>
+                    M_創造 = M_PFC × M_DMN × M_HC × M_BG × M_TC<br><br>
+                    
+                    統合パラメータ:<br>
+                    θ_創造 = (θ_PFC, θ_DMN, θ_HC, θ_BG, θ_TC)<br><br>
+                    
+                    統合Fisher計量:<br>
+                    G_創造 = G_PFC ⊕ G_DMN ⊕ G_HC ⊕ G_BG ⊕ G_TC<br><br>
+                    
+                    創造過程 = M_創造 上の軌道 θ_創造(t)
+                    
+                    <div style="background: #d1fae5; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #065f46;">WBAと情報幾何学の完璧な統合:</strong><br>
+                        • 各脳領域 → 部分多様体<br>
+                        • 統合認知 → 直積多様体<br>
+                        • 脳活動 → 多様体上の軌道<br>
+                        • 学習 → 自然勾配による最適化
+                    </div>
+                </div>
+
+                <h3 style="color: var(--wba); margin-top: 3rem;">2.2 WBAとFEPの融合</h3>
+
+                <div class="math-block">
+                    <div class="formula-title" style="color: var(--wba);">階層的自由エネルギー最小化</div>
+                    
+                    各脳領域での局所的FEP:<br>
+                    F_PFC = D_KL[q_PFC || p_PFC] - log p(o_PFC)<br>
+                    F_DMN = D_KL[q_DMN || p_DMN] - log p(o_DMN)<br>
+                    ⋮<br><br>
+                    
+                    大域的自由エネルギー:<br>
+                    F_global = Σ_i w_i F_i + F_interaction<br><br>
+                    
+                    F_interaction: 領域間相互作用のエネルギー<br><br>
+                    
+                    最適化:<br>
+                    minimize F_global by 自然勾配降下
+                    
+                    <div style="background: #d1fae5; padding: 2rem; border-radius: 12px; margin-top: 2rem; font-family: 'Source Sans Pro', sans-serif;">
+                        <strong style="color: #065f46;">統合的理解:</strong><br>
+                        WBA各モジュールが、それぞれFEPに従って動作しつつ、<br>
+                        全体として協調的に大域的自由エネルギーを最小化。<br><br>
+                        
+                        これは、我々の4層メタ最適化フレームワークと整合:<br>
+                        • オブジェクト: 各モジュールの局所最適化<br>
+                        • メタ¹: モジュール間の協調<br>
+                        • メタ²: 目標の更新<br>
+                        • メタ³: 価値観の変容
+                    </div>
+                </div>
+            </div>
+
+            <h2>3. 3つの理論の統合的対応関係</h2>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>概念</th>
+                        <th>FEP（Friston・乾）</th>
+                        <th>WBA（山川）</th>
+                        <th>創造過程（我々）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>空間</strong></td>
+                        <td>信念空間 q(s)</td>
+                        <td>脳領域モジュール</td>
+                        <td>確率多様体 M</td>
+                    </tr>
+                    <tr>
+                        <td><strong>最適化目標</strong></td>
+                        <td>自由エネルギー F の最小化</td>
+                        <td>各モジュールの目的関数</td>
+                        <td>価値関数 V(θ) の最適化</td>
+                    </tr>
+                    <tr>
+                        <td><strong>更新則</strong></td>
+                        <td>∂q/∂t ∝ -∇F<br>（自然勾配）</td>
+                        <td>各領域での学習則</td>
+                        <td>θ^(t+1) = θ^(t) - η G^(-1)∇V<br>（自然勾配）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>予測</strong></td>
+                        <td>内部モデル q(s) からの予測</td>
+                        <td>PFC・DMNでの予測生成</td>
+                        <td>アイデアの期待効果</td>
+                    </tr>
+                    <tr>
+                        <td><strong>予測誤差</strong></td>
+                        <td>観測 o と予測のズレ</td>
+                        <td>各モジュールでの誤差信号</td>
+                        <td>目標と現状のギャップ</td>
+                    </tr>
+                    <tr>
+                        <td><strong>行動選択</strong></td>
+                        <td>Active Inference<br>（F を減らす行動）</td>
+                        <td>大脳基底核（BG）<br>の行動選択</td>
+                        <td>探索戦略の選択<br>（発散⇄収束）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>学習</strong></td>
+                        <td>予測誤差の最小化</td>
+                        <td>各領域での可塑性</td>
+                        <td>価値関数・問題定義の更新</td>
+                    </tr>
+                    <tr>
+                        <td><strong>注意</strong></td>
+                        <td>精度重み付け</td>
+                        <td>視床皮質系（TC）</td>
+                        <td>アテンション関数 A(θ)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>記憶</strong></td>
+                        <td>生成モデルの一部</td>
+                        <td>海馬（HC）</td>
+                        <td>探索履歴、事前分布</td>
+                    </tr>
+                    <tr>
+                        <td><strong>意思決定</strong></td>
+                        <td>期待自由エネルギー最小化</td>
+                        <td>前頭前野（PFC）</td>
+                        <td>満足化・パレート最適化</td>
+                    </tr>
+                    <tr>
+                        <td><strong>創造性</strong></td>
+                        <td>探索的行動<br>（精度の低下による発散）</td>
+                        <td>DMNの活性化<br>マインドワンダリング</td>
+                        <td>発散的思考<br>（エントロピー最大化）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>収束</strong></td>
+                        <td>精度の向上<br>信念の絞り込み</td>
+                        <td>PFCによる選択<br>BGでの強化</td>
+                        <td>収束的思考<br>（相転移）</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="key-insight">
+                <div class="insight-title">
+                    <span style="font-size: 3rem;">🎯</span>
+                    <span>深い数学的統一性</span>
+                </div>
+                <div style="line-height: 2.3; font-size: 1.15rem; color: #7c2d12;">
+                    <strong style="display: block; font-size: 1.5rem; margin-bottom: 2rem;">
+                        3つの理論は、情報幾何学という共通の数学的基盤で統一される
+                    </strong>
+
+                    <div style="background: white; padding: 3rem; border-radius: 16px; margin: 2rem 0;">
+                        <strong style="color: #9a3412; font-size: 1.3rem; display: block; margin-bottom: 1.5rem;">
+                            統一的定式化
+                        </strong>
+                        <div style="line-height: 2.1; color: #78350f;">
+                            <strong>1. 状態空間 = 確率多様体 M</strong><br>
+                            • FEP: 信念空間 q(s) の多様体<br>
+                            • WBA: 各脳領域が部分多様体、統合で直積多様体<br>
+                            • 創造: アイデア空間の多様体<br><br>
+                            
+                            <strong>2. 計量 = Fisher情報計量 G</strong><br>
+                            • すべての理論で、本質的な距離はFisher計量で定義<br>
+                            • Chentsovの定理により一意的<br><br>
+                            
+                            <strong>3. 最適化 = 自然勾配降下</strong><br>
+                            • FEP: ∂q/∂t ∝ -G^(-1)∇F<br>
+                            • WBA: 各モジュールで自然勾配学習<br>
+                            • 創造: θ^(t+1) = θ^(t) - η G^(-1)∇V<br><br>
+                            
+                            <strong>4. 軌道 = 測地線</strong><br>
+                            • すべての過程が、多様体上の測地線として理解可能<br>
+                            • 最短経路 = 最も効率的な変化<br><br>
+                            
+                            <strong>5. 動的変化 = 多様体自体の変化</strong><br>
+                            • FEP: 生成モデルの更新 → 信念空間の変化<br>
+                            • WBA: 学習による接続重みの変化 → モジュール多様体の変化<br>
+                            • 創造: アテンションの変化 → M^(t) の動的変化
+                        </div>
+                    </div>
+
+                    <div style="background: #ea580c; color: white; padding: 3rem; border-radius: 16px; margin-top: 3rem;">
+                        <strong style="font-size: 1.6rem; display: block; margin-bottom: 1.5rem;">
+                            🌟 統合的結論
+                        </strong>
+                        <div style="line-height: 2.2; font-size: 1.15rem;">
+                            Friston の自由エネルギー原理、山川先生の全脳アーキテクチャ、<br>
+                            そして我々の創造過程の情報幾何学的定式化は、<br><br>
+                            
+                            <strong style="font-size: 1.4rem;">すべて同じ数学的構造を持っている！</strong><br><br>
+                            
+                            それは：<br>
+                            <strong>確率多様体上での自然勾配による測地線探索</strong><br><br>
+                            
+                            違いは「何を多様体とするか」「何を最適化するか」の解釈だけ。<br>
+                            数学的本質は完全に一致。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>4. 研究者と研究機関の関係</h2>
+
+            <div class="researchers-grid">
+                <div class="researcher-card friston">
+                    <strong style="color: var(--friston); font-size: 1.4rem; display: block; margin-bottom: 1rem;">
+                        Karl Friston（UCL）
+                    </strong>
+                    <div style="line-height: 2;">
+                        <strong>専門:</strong> 脳機能イメージング、自由エネルギー原理<br>
+                        <strong>貢献:</strong> FEP、Active Inference、予測符号化<br>
+                        <strong>影響:</strong> 神経科学、AI、哲学に広範な影響<br><br>
+                        
+                        <strong>主要論文:</strong><br>
+                        • "The free-energy principle" (2010)<br>
+                        • "Active inference and learning" (2016)
+                    </div>
+                </div>
+
+                <div class="researcher-card inui">
+                    <strong style="color: #be123c; font-size: 1.4rem; display: block; margin-bottom: 1rem;">
+                        乾敏郎（京都大学）
+                    </strong>
+                    <div style="line-height: 2;">
+                        <strong>専門:</strong> 認知神経科学、予測符号化<br>
+                        <strong>貢献:</strong> FEPの日本での普及、予測符号化の神経基盤<br>
+                        <strong>研究:</strong> 意識、注意、学習の統一的理解<br><br>
+                        
+                        <strong>主要著作:</strong><br>
+                        • 『予測する脳』（2020）<br>
+                        • 意識の情報統合理論との統合
+                    </div>
+                </div>
+
+                <div class="researcher-card yamakawa">
+                    <strong style="color: var(--wba); font-size: 1.4rem; display: block; margin-bottom: 1rem;">
+                        山川宏（全脳アーキテクチャ・イニシアティブ）
+                    </strong>
+                    <div style="line-height: 2;">
+                        <strong>専門:</strong> 全脳アーキテクチャ、汎用人工知能（AGI）<br>
+                        <strong>貢献:</strong> WBA Initiative 設立、脳型AIの推進<br>
+                        <strong>ビジョン:</strong> 脳の機能を工学的に実装<br><br>
+                        
+                        <strong>主要プロジェクト:</strong><br>
+                        • 全脳アーキテクチャ・イニシアティブ<br>
+                        • BriCA（Brain-inspired Computing Architecture）
+                    </div>
+                </div>
+
+                <div class="researcher-card amari">
+                    <strong style="color: #1e40af; font-size: 1.4rem; display: block; margin-bottom: 1rem;">
+                        甘利俊一（理化学研究所）
+                    </strong>
+                    <div style="line-height: 2;">
+                        <strong>専門:</strong> 情報幾何学、神経回路網<br>
+                        <strong>貢献:</strong> 情報幾何学の創始、自然勾配法<br>
+                        <strong>影響:</strong> 機械学習、統計学、神経科学の基盤理論<br><br>
+                        
+                        <strong>主要業績:</strong><br>
+                        • 『情報幾何学の方法』(1985)<br>
+                        • 自然勾配学習則の提案
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 4rem; border-radius: 24px; margin: 4rem 0;">
+                <h3 style="color: var(--dark); margin-top: 0; text-align: center;">研究コミュニティの連携</h3>
+                
+                <div style="line-height: 2.2; font-size: 1.1rem; margin-top: 2rem;">
+                    <strong style="color: var(--unified); font-size: 1.3rem; display: block; margin-bottom: 1rem;">
+                        日本における研究状況
+                    </strong>
+                    
+                    • <strong>乾先生</strong>: FEPの神経科学的基盤を研究、京都大学で認知神経科学<br>
+                    • <strong>山川先生</strong>: 全脳アーキテクチャ推進、産学連携でAGI開発<br>
+                    • <strong>田原真人さん</strong>: 量子力学と仏教の架橋、オンライン教育<br>
+                    • <strong>甘利先生</strong>: 情報幾何学の理論的基盤、RIKEN脳科学総合研究センター<br><br>
+                    
+                    <strong style="color: var(--unified); font-size: 1.3rem; display: block; margin: 2rem 0 1rem 0;">
+                        可能な連携・対話
+                    </strong>
+                    
+                    1. <strong>乾先生との対話</strong>: FEPと創造過程の関連、予測符号化の応用<br>
+                    2. <strong>山川先生との対話</strong>: WBAへの情報幾何学的定式化の提案<br>
+                    3. <strong>田原さんとの継続</strong>: 量子・仏教・情報幾何学の統合深化<br>
+                    4. <strong>学際的研究会</strong>: 4者の理論的架橋を目指すワークショップ<br><br>
+                    
+                    <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 2.5rem; border-radius: 12px; margin-top: 2rem;">
+                        <strong style="color: #92400e; font-size: 1.3rem; display: block; margin-bottom: 1rem;">
+                            立さんの位置づけ
+                        </strong>
+                        <div style="color: #78350f; line-height: 2;">
+                            立さんの夢・アーキテクティング工房は、これら4つの理論を<br>
+                            <strong>実践的に統合</strong>する独自の位置にあります：<br><br>
+                            
+                            • Fristonの理論的枠組み<br>
+                            • 乾先生の神経科学的知見<br>
+                            • 山川先生の実装ビジョン<br>
+                            • 甘利先生の数学的基盤<br><br>
+                            
+                            これらを、<strong>創造と変容の実践</strong>として統合。<br>
+                            理論と実践、西洋と東洋、数学と哲学の架橋者。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>5. 今後の研究方向</h2>
+
+            <div class="integration-section">
+                <h3 style="color: var(--unified); margin-top: 0;">5.1 理論的深化</h3>
+                
+                <div style="background: white; padding: 2.5rem; border-radius: 16px; margin: 2rem 0;">
+                    <strong style="color: #9a3412; font-size: 1.3rem; display: block; margin-bottom: 1.5rem;">
+                        1. FEP × 情報幾何学 × 創造過程
+                    </strong>
+                    <div style="line-height: 2;">
+                        • 創造的自由エネルギーの定式化<br>
+                        • Active Inferenceとしての創造行為<br>
+                        • 予測符号化と発散・収束プロセス<br>
+                        • 階層的生成モデルとメタ階層の対応
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 2.5rem; border-radius: 16px; margin: 2rem 0;">
+                    <strong style="color: #9a3412; font-size: 1.3rem; display: block; margin-bottom: 1.5rem;">
+                        2. WBA × 情報幾何学 × 創造過程
+                    </strong>
+                    <div style="line-height: 2;">
+                        • 各脳領域モジュールの多様体表現の詳細化<br>
+                        • モジュール間相互作用の情報幾何学<br>
+                        • 創造的認知の神経基盤シミュレーション<br>
+                        • BriCAへの情報幾何学的学習則の実装
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 2.5rem; border-radius: 16px; margin: 2rem 0;">
+                    <strong style="color: #9a3412; font-size: 1.3rem; display: block; margin-bottom: 1.5rem;">
+                        3. 3理論の完全統合
+                    </strong>
+                    <div style="line-height: 2;">
+                        • 統一的数学的フレームワークの構築<br>
+                        • FEP-WBA-創造過程の圏論的記述<br>
+                        • M⁶⁵理論への組み込み<br>
+                        • 実装可能な統合アルゴリズム
+                    </div>
+                </div>
+
+                <h3 style="color: var(--unified); margin-top: 3rem;">5.2 実践的応用</h3>
+
+                <div style="background: white; padding: 2.5rem; border-radius: 16px; margin: 2rem 0;">
+                    <strong style="color: #9a3412; font-size: 1.3rem; display: block; margin-bottom: 1.5rem;">
+                        夢・アーキテクティング工房への統合
+                    </strong>
+                    <div style="line-height: 2;">
+                        • FEP原理に基づく創造支援ツール<br>
+                        • WBA構造を模した思考支援システム<br>
+                        • 情報幾何学的可視化インターフェース<br>
+                        • 参加者の脳活動パターンの分析（fMRI連携）
+                    </div>
+                </div>
+
+                <h3 style="color: var(--unified); margin-top: 3rem;">5.3 対話と発信</h3>
+
+                <div style="background: white; padding: 2.5rem; border-radius: 16px; margin: 2rem 0;">
+                    <div style="line-height: 2;">
+                        <strong>1. 論文化</strong><br>
+                        • "Information Geometry of Creative Processes: Bridging FEP, WBA, and Innovation"<br>
+                        • INCOSE、認知科学会、神経科学会での発表<br><br>
+                        
+                        <strong>2. 研究者との対話</strong><br>
+                        • 乾先生: FEPと創造性の神経基盤<br>
+                        • 山川先生: WBAへの情報幾何学的定式化の提案<br>
+                        • 田原さん: 量子・仏教・FEPの統合<br><br>
+                        
+                        <strong>3. 学際的ワークショップ</strong><br>
+                        • "情報幾何学による認知・創造・実装の統合"<br>
+                        • 神経科学・AI・哲学・システム工学の融合
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 6rem; padding: 4rem; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 24px;">
+                <div style="text-align: center; margin-bottom: 3rem;">
+                    <strong style="font-size: 2.5rem; color: var(--dark); font-family: 'Libre Baskerville', serif;">
+                        🌐 統合的理解への道
+                    </strong>
+                </div>
+                
+                <div style="line-height: 2.5; font-size: 1.15rem; color: var(--text); max-width: 1200px; margin: 0 auto;">
+                    <strong style="color: var(--dark);">著者:</strong> 片山 立 (Ryu Katayama)<br>
+                    夢・アーキテクティング工房（Dream Architecting Manufactory）<br><br>
+                    
+                    <strong style="color: var(--dark);">謝辞:</strong><br>
+                    Karl Friston（自由エネルギー原理）<br>
+                    乾敏郎先生（予測符号化・意識研究）<br>
+                    山川宏先生（全脳アーキテクチャ）<br>
+                    甘利俊一先生（情報幾何学）<br>
+                    田原真人さん（量子力学と仏教の架橋）<br><br>
+                    
+                    <em style="color: #7c3aed; font-size: 1.3rem; display: block; margin-top: 2rem; text-align: center; line-height: 2;">
+                        「自由エネルギー、脳アーキテクチャ、創造過程—<br>
+                        異なる領域の理論が、情報幾何学という共通言語で一つになる。<br>
+                        統合は発見ではなく、創造である。」
+                    </em>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+</body>
+</html>

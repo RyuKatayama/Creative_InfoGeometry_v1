@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WBA × 情報幾何学：創造過程の神経実装</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Bitter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neuro-primary: #1a1f36;
+            --neuro-blue: #4f46e5;
+            --neuro-cyan: #06b6d4;
+            --neuro-purple: #7c3aed;
+            --neuro-pink: #ec4899;
+            --neuro-green: #10b981;
+            --neuro-orange: #f97316;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 3.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+            animation: slideIn 0.9s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, 
+                var(--neuro-blue), 
+                var(--neuro-cyan), 
+                var(--neuro-purple), 
+                var(--neuro-pink));
+        }
+
+        h1 {
+            font-family: 'Bitter', serif;
+            font-size: 3.2rem;
+            color: var(--neuro-primary);
+            margin-bottom: 1rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1a1f36, #4f46e5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: 'Bitter', serif;
+            font-size: 2.2rem;
+            color: var(--neuro-primary);
+            margin-bottom: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--neuro-blue);
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 2rem;
+            right: 2.5rem;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Brain Architecture Diagram */
+        .brain-architecture {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            border: 3px solid var(--neuro-cyan);
+            position: relative;
+        }
+
+        .brain-canvas {
+            width: 100%;
+            height: 600px;
+            position: relative;
+            background: radial-gradient(circle at 30% 40%, rgba(79, 70, 229, 0.05), transparent),
+                        radial-gradient(circle at 70% 60%, rgba(236, 72, 153, 0.05), transparent);
+        }
+
+        .brain-region {
+            position: absolute;
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid;
+        }
+
+        .brain-region:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+        }
+
+        .brain-region.frontal {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            border-color: var(--neuro-blue);
+            color: #1e40af;
+        }
+
+        .brain-region.parietal {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border-color: var(--neuro-purple);
+            color: #5b21b6;
+        }
+
+        .brain-region.temporal {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+            border-color: var(--neuro-pink);
+            color: #9f1239;
+        }
+
+        .brain-region.hippocampus {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-color: var(--neuro-green);
+            color: #065f46;
+        }
+
+        .brain-region.basal-ganglia {
+            background: linear-gradient(135deg, #fed7aa, #fdba74);
+            border-color: var(--neuro-orange);
+            color: #9a3412;
+        }
+
+        .connection-line {
+            stroke: var(--neuro-cyan);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5, 5;
+            opacity: 0.6;
+            animation: dash 20s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+
+        /* Manifold Integration Grid */
+        .manifold-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin: 2.5rem 0;
+        }
+
+        .manifold-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 3px solid var(--border);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .manifold-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+            border-color: var(--neuro-blue);
+        }
+
+        .manifold-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .manifold-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .manifold-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neuro-primary);
+        }
+
+        .manifold-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .manifold-content {
+            line-height: 1.8;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-left: 4px solid var(--neuro-blue);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        /* Implementation Architecture */
+        .impl-architecture {
+            background: linear-gradient(135deg, #fefce8, #fef3c7);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            border: 3px solid var(--neuro-orange);
+        }
+
+        .impl-layer {
+            background: white;
+            border-radius: 12px;
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .impl-layer.divergent { border-left-color: var(--neuro-green); }
+        .impl-layer.convergent { border-left-color: var(--neuro-blue); }
+        .impl-layer.crystallization { border-left-color: var(--neuro-orange); }
+
+        .impl-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .impl-components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .component-box {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+        }
+
+        .component-name {
+            font-weight: 700;
+            color: var(--neuro-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code Implementation */
+        .code-section {
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .code-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .code-lang {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            background: rgba(255,255,255,0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            font-family: 'IBM Plex Mono', monospace;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-comment { color: #94a3b8; }
+        .code-keyword { color: #60a5fa; font-weight: 600; }
+        .code-class { color: #a78bfa; font-weight: 600; }
+        .code-function { color: #34d399; }
+        .code-string { color: #fbbf24; }
+        .code-number { color: #fb923c; }
+        .code-decorator { color: #f472b6; }
+
+        /* Research Program */
+        .research-timeline {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            border: 3px solid var(--neuro-purple);
+        }
+
+        .timeline-phase {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .timeline-phase::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--neuro-purple);
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px var(--neuro-purple);
+        }
+
+        .timeline-phase::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 24px;
+            width: 2px;
+            height: calc(100% + 1.5rem);
+            background: var(--border);
+        }
+
+        .timeline-phase:last-child::after {
+            display: none;
+        }
+
+        .phase-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--neuro-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .phase-period {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .phase-content {
+            background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+            padding: 1.5rem;
+            border-radius: 12px;
+            line-height: 1.8;
+        }
+
+        .phase-items {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .phase-items li {
+            padding-left: 1.5rem;
+            margin-bottom: 0.8rem;
+            position: relative;
+        }
+
+        .phase-items li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--neuro-purple);
+            font-weight: 700;
+        }
+
+        /* Highlight Boxes */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.05));
+            border-left: 6px solid var(--neuro-blue);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .highlight-box strong {
+            color: var(--neuro-primary);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .meta {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 3px solid var(--border);
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        
+        .nav-home-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-home-button:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+
+        @media (max-width: 1400px) {
+            .manifold-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .manifold-grid {
+                grid-template-columns: 1fr;
+            }
+            .brain-canvas {
+                height: 800px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+        <!-- Slide 1: Title & Overview -->
+        <div class="slide">
+            <div class="slide-number">1 / 5</div>
+            <h1>WBA × 情報幾何学</h1>
+            <p class="subtitle">
+                全脳アーキテクチャによる創造過程の神経実装モデル<br>
+                Whole Brain Architecture meets Information Geometry for Creative Cognition
+            </p>
+
+            <div class="highlight-box">
+                <strong>🧠 山川宏先生らへの提案：情報幾何学的WBA</strong>
+                <div style="line-height: 1.9; font-size: 1.05rem;">
+                    全脳アーキテクチャ（WBA）の各脳領域モジュールを<strong style="color: var(--neuro-blue);">「確率分布の多様体」</strong>として再定式化。<br>
+                    脳領域間の情報伝達を<strong style="color: var(--neuro-blue);">「多様体間の測地線写像」</strong>として実装。<br>
+                    創造過程（発散→収束→結晶化）を<strong style="color: var(--neuro-blue);">「統合的多様体M上の軌道」</strong>として計算可能に。<br><br>
+                    <span style="color: var(--neuro-purple); font-weight: 700; font-size: 1.1rem;">
+                        → 國藤モデル（1993）+ 甘利情報幾何学（1980s-）+ WBA神経実装 = 実装可能な創造的AI
+                    </span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2.5rem;">
+                <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 12px;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🧠</div>
+                    <div style="font-weight: 700; color: #1e40af; font-size: 1.1rem; margin-bottom: 0.5rem;">WBA神経基盤</div>
+                    <div style="font-size: 0.9rem; color: #1e3a8a;">前頭前野、海馬、大脳基底核など脳領域の機能モジュール</div>
+                </div>
+                <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-radius: 12px;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">📐</div>
+                    <div style="font-weight: 700; color: #5b21b6; font-size: 1.1rem; margin-bottom: 0.5rem;">情報幾何学</div>
+                    <div style="font-size: 0.9rem; color: #4c1d95;">Fisher計量、測地線、相転移の数学的基盤</div>
+                </div>
+                <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #fce7f3, #fbcfe8); border-radius: 12px;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">💡</div>
+                    <div style="font-weight: 700; color: #9f1239; font-size: 1.1rem; margin-bottom: 0.5rem;">創造プロセス</div>
+                    <div style="font-size: 0.9rem; color: #881337;">発散→収束→結晶化の統合的実装</div>
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong style="color: var(--neuro-primary); font-size: 1.05rem;">統合提案:</strong> 片山 立 (Ryu Katayama) × 山川 宏 研究グループ<br>
+                夢・アーキテクティング工房（Dream Architecting Manufactory） | 全脳アーキテクチャ・イニシアティブ（Whole Brain Architecture Initiative）<br>
+                M⁶⁵統合メタ理論 × 全脳アーキテクチャ × 情報幾何学 × システムズエンジニアリング
+            </div>
+        </div>
+
+        <!-- Slide 2: Brain Architecture & Manifolds -->
+        <div class="slide">
+            <div class="slide-number">2 / 5</div>
+            <h2>🧠 脳領域モジュールと情報幾何学的多様体の対応</h2>
+            <p class="subtitle">各脳領域が生成する活動パターンを確率分布空間として定式化</p>
+
+            <div class="brain-architecture">
+                <h3 style="text-align: center; margin-bottom: 2rem;">創造過程に関与する主要脳領域とその多様体表現</h3>
+                
+                <div class="brain-canvas">
+                    <svg width="100%" height="100%" viewBox="0 0 1200 600">
+                        <!-- Connections -->
+                        <g class="connection-line">
+                            <path d="M 300 150 Q 400 200, 500 200" class="connection-line"/>
+                            <path d="M 300 150 Q 350 250, 400 350" class="connection-line"/>
+                            <path d="M 650 120 Q 700 200, 750 250" class="connection-line"/>
+                            <path d="M 500 250 Q 600 300, 700 350" class="connection-line"/>
+                            <path d="M 400 400 Q 550 450, 700 400" class="connection-line"/>
+                        </g>
+                    </svg>
+                    
+                    <!-- Brain Regions (absolute positioned) -->
+                    <div class="brain-region frontal" style="left: 15%; top: 15%;">
+                        <strong>前頭前野 (PFC)</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">実行制御・注意</span>
+                    </div>
+                    
+                    <div class="brain-region frontal" style="left: 50%; top: 8%;">
+                        <strong>デフォルトモード<br>ネットワーク (DMN)</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">内的思考・発散</span>
+                    </div>
+                    
+                    <div class="brain-region parietal" style="left: 60%; top: 35%;">
+                        <strong>頭頂葉</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">注意制御・統合</span>
+                    </div>
+                    
+                    <div class="brain-region temporal" style="left: 15%; top: 55%;">
+                        <strong>側頭葉<br>連想野</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">概念・意味記憶</span>
+                    </div>
+                    
+                    <div class="brain-region hippocampus" style="left: 38%; top: 70%;">
+                        <strong>海馬</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">エピソード記憶</span>
+                    </div>
+                    
+                    <div class="brain-region basal-ganglia" style="left: 65%; top: 60%;">
+                        <strong>大脳基底核</strong><br>
+                        <span style="font-size: 0.85rem; font-weight: 400;">選択・抑制</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="manifold-grid">
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">M<sub>PFC</sub></div>
+                        <div>
+                            <div class="manifold-title">前頭前野多様体</div>
+                            <div class="manifold-subtitle">Executive Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>活動パターン:</strong><br>
+                        p<sub>PFC</sub>(行動|文脈, θ<sub>PFC</sub>)<br><br>
+                        
+                        <strong>役割:</strong><br>
+                        • 目標の設定と維持<br>
+                        • 注意の制御<br>
+                        • 作業記憶の管理<br>
+                        • 抑制制御<br><br>
+                        
+                        <strong>創造過程での機能:</strong><br>
+                        収束段階での「選択的注意」を実装。Fisher計量による重み付けに対応。
+                    </div>
+                </div>
+
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">M<sub>DMN</sub></div>
+                        <div>
+                            <div class="manifold-title">DMN多様体</div>
+                            <div class="manifold-subtitle">Default Mode Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>活動パターン:</strong><br>
+                        p<sub>DMN</sub>(内的思考|θ<sub>DMN</sub>)<br><br>
+                        
+                        <strong>役割:</strong><br>
+                        • 自己参照的思考<br>
+                        • 心的シミュレーション<br>
+                        • 記憶の統合<br>
+                        • 創造的連想<br><br>
+                        
+                        <strong>創造過程での機能:</strong><br>
+                        発散段階での「広範囲探索」。多様体M全体のサンプリングに対応。
+                    </div>
+                </div>
+
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #10b981, #059669);">M<sub>HC</sub></div>
+                        <div>
+                            <div class="manifold-title">海馬多様体</div>
+                            <div class="manifold-subtitle">Hippocampal Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>活動パターン:</strong><br>
+                        p<sub>HC</sub>(エピソード|文脈, θ<sub>HC</sub>)<br><br>
+                        
+                        <strong>役割:</strong><br>
+                        • エピソード記憶の符号化<br>
+                        • 文脈依存的検索<br>
+                        • パターン補完<br>
+                        • パターン分離<br><br>
+                        
+                        <strong>創造過程での機能:</strong><br>
+                        発散段階での「経験的知識の検索」。過去の成功例を多様体上の点として提供。
+                    </div>
+                </div>
+
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #f97316, #ea580c);">M<sub>BG</sub></div>
+                        <div>
+                            <div class="manifold-title">大脳基底核多様体</div>
+                            <div class="manifold-subtitle">Basal Ganglia Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>活動パターン:</strong><br>
+                        p<sub>BG</sub>(選択|状態, 報酬, θ<sub>BG</sub>)<br><br>
+                        
+                        <strong>役割:</strong><br>
+                        • Go/No-Go選択<br>
+                        • 報酬学習<br>
+                        • 行動の選択と抑制<br>
+                        • 習慣形成<br><br>
+                        
+                        <strong>創造過程での機能:</strong><br>
+                        収束段階での「非本質情報の捨象」。No-Go経路が測地線からの逸脱を抑制。
+                    </div>
+                </div>
+
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #ec4899, #db2777);">M<sub>TC</sub></div>
+                        <div>
+                            <div class="manifold-title">側頭葉多様体</div>
+                            <div class="manifold-subtitle">Temporal Cortex Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>活動パターン:</strong><br>
+                        p<sub>TC</sub>(概念|特徴, θ<sub>TC</sub>)<br><br>
+                        
+                        <strong>役割:</strong><br>
+                        • 意味記憶<br>
+                        • 概念表現<br>
+                        • カテゴリ化<br>
+                        • 連想ネットワーク<br><br>
+                        
+                        <strong>創造過程での機能:</strong><br>
+                        発散段階での「概念の連想拡散」。意味空間での近傍探索。
+                    </div>
+                </div>
+
+                <div class="manifold-card">
+                    <div class="manifold-header">
+                        <div class="manifold-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">M<sub>創造</sub></div>
+                        <div>
+                            <div class="manifold-title">統合的創造多様体</div>
+                            <div class="manifold-subtitle">Integrated Creative Manifold</div>
+                        </div>
+                    </div>
+                    <div class="manifold-content">
+                        <strong>統合表現:</strong><br>
+                        M<sub>創造</sub> = M<sub>PFC</sub> × M<sub>DMN</sub> × M<sub>HC</sub> × M<sub>BG</sub> × M<sub>TC</sub><br><br>
+                        
+                        <strong>統合的活動パターン:</strong><br>
+                        p<sub>創造</sub>(状態|θ<sub>統合</sub>)<br>
+                        θ<sub>統合</sub> = (θ<sub>PFC</sub>, θ<sub>DMN</sub>, θ<sub>HC</sub>, θ<sub>BG</sub>, θ<sub>TC</sub>)<br><br>
+                        
+                        <strong>創造過程の軌道:</strong><br>
+                        発散→収束→結晶化は、この高次元多様体M<sub>創造</sub>上の特定の軌道パターンとして実現される。
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong>鍵となる洞察:</strong> WBAの各脳領域モジュールを「確率分布を生成する装置」として再解釈。脳全体の活動を、複数の多様体の直積空間M<sub>創造</sub>上の一点θ<sub>統合</sub>として表現することで、情報幾何学的計算が可能に。
+            </div>
+        </div>
+
+        <!-- Slide 3: Implementation Architecture -->
+        <div class="slide">
+            <div class="slide-number">3 / 5</div>
+            <h2>⚙️ WBA実装アーキテクチャ：3段階モジュール設計</h2>
+            <p class="subtitle">発散・収束・結晶化の各段階を神経計算モジュールとして実装</p>
+
+            <div class="impl-architecture">
+                <h3 style="text-align: center; color: #92400e; margin-bottom: 2rem;">情報幾何学的WBAの階層的実装</h3>
+
+                <div class="impl-layer divergent">
+                    <div class="impl-title">
+                        <span style="font-size: 1.8rem;">🌊</span>
+                        <span style="color: var(--neuro-green);">Phase 1: 発散モジュール</span>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                        <strong style="color: #065f46; display: block; margin-bottom: 0.8rem;">神経基盤</strong>
+                        <div style="color: #047857; line-height: 1.8;">
+                            • DMN（デフォルトモードネットワーク）の活性化<br>
+                            • 前頭前野の実行制御の抑制<br>
+                            • 海馬からのエピソード記憶の広範囲検索<br>
+                            • 側頭葉連想野での連想拡散
+                        </div>
+                    </div>
+
+                    <div class="formula-box" style="border-color: var(--neuro-green);">
+                        <strong>情報幾何学的定式化:</strong><br>
+                        p₀(θ) = Uniform(M<sub>創造</sub>)  # 最大エントロピー<br>
+                        H[p₀] = log|M<sub>創造</sub>| → 最大<br><br>
+                        
+                        サンプリング:<br>
+                        for i in range(n_samples):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;θᵢ ~ p₀(θ)  # 多様体M上でランダムサンプリング<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;ideaᵢ = generate_idea(θᵢ, problem)
+                    </div>
+
+                    <div class="impl-components">
+                        <div class="component-box">
+                            <div class="component-name">DMNシミュレータ</div>
+                            内的思考の生成<br>
+                            自己参照的処理<br>
+                            心的シミュレーション
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">海馬検索エンジン</div>
+                            エピソード記憶検索<br>
+                            パターン補完<br>
+                            文脈依存検索
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">連想拡散ネットワーク</div>
+                            概念間の連想<br>
+                            意味ネットワーク探索<br>
+                            類似度計算
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">エントロピー最大化器</div>
+                            一様分布の生成<br>
+                            バイアス除去<br>
+                            探索範囲の制御
+                        </div>
+                    </div>
+                </div>
+
+                <div class="impl-layer convergent">
+                    <div class="impl-title">
+                        <span style="font-size: 1.8rem;">🎯</span>
+                        <span style="color: var(--neuro-blue);">Phase 2: 収束モジュール</span>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                        <strong style="color: #1e40af; display: block; margin-bottom: 0.8rem;">神経基盤</strong>
+                        <div style="color: #1e3a8a; line-height: 1.8;">
+                            • 前頭前野-頭頂葉注意ネットワークの活性化<br>
+                            • 大脳基底核のGo/No-Go選択機構<br>
+                            • ワーキングメモリでの情報統合<br>
+                            • β波・γ波優位状態への遷移
+                        </div>
+                    </div>
+
+                    <div class="formula-box" style="border-color: var(--neuro-blue);">
+                        <strong>情報幾何学的定式化:</strong><br>
+                        G(θ) = Fisher情報行列 = E[∂log p/∂θᵢ · ∂log p/∂θⱼ]<br><br>
+                        
+                        自然勾配更新:<br>
+                        while not converged:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;grad = compute_gradient(θ, loss)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;G = compute_fisher_matrix(θ)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;natural_grad = solve(G, grad)  # G⁻¹ · grad<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;θ = θ - lr * natural_grad  # 測地線に沿った移動
+                    </div>
+
+                    <div class="impl-components">
+                        <div class="component-box">
+                            <div class="component-name">注意制御機構</div>
+                            選択的注意<br>
+                            注意の焦点化<br>
+                            ボトムアップ統合
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">大脳基底核モデル</div>
+                            Go経路（増強）<br>
+                            No-Go経路（抑制）<br>
+                            報酬ベース選択
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">Fisher計量計算器</div>
+                            情報行列の計算<br>
+                            多様体の曲率推定<br>
+                            真の距離測定
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">自然勾配最適化器</div>
+                            測地線探索<br>
+                            再パラメータ化不変<br>
+                            高速収束
+                        </div>
+                    </div>
+                </div>
+
+                <div class="impl-layer crystallization">
+                    <div class="impl-title">
+                        <span style="font-size: 1.8rem;">💎</span>
+                        <span style="color: var(--neuro-orange);">Phase 3: 結晶化モジュール</span>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #fed7aa, #fdba74); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                        <strong style="color: #9a3412; display: block; margin-bottom: 0.8rem;">神経基盤</strong>
+                        <div style="color: #7c2d12; line-height: 1.8;">
+                            • 神経集団の同期発火（γ振動, 40Hz）<br>
+                            • グローバルワークスペースへの情報放送<br>
+                            • 意識的気づき（Aha体験）の出現<br>
+                            • 前頭前野での決断信号の生成
+                        </div>
+                    </div>
+
+                    <div class="formula-box" style="border-color: var(--neuro-orange);">
+                        <strong>情報幾何学的定式化:</strong><br>
+                        F(θ, β) = -β⁻¹ log Z(θ)  # 自由エネルギー<br>
+                        ψ(θ, β) = 秩序パラメータ（確信度）<br><br>
+                        
+                        相転移検出:<br>
+                        β = 1 / (k_B * T)  # 逆温度<br>
+                        while β < β_critical:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;F = compute_free_energy(θ, β)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;ψ = compute_order_parameter(θ, β)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;if detect_phase_transition(F, ψ, β):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;crystallized_idea = broadcast_to_workspace(θ)<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gamma_oscillation = generate_gamma(40)  # 40Hz<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return crystallized_idea
+                    </div>
+
+                    <div class="impl-components">
+                        <div class="component-box">
+                            <div class="component-name">神経振動シミュレータ</div>
+                            γ振動生成（40Hz）<br>
+                            位相同期<br>
+                            コヒーレンス計算
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">グローバルワークスペース</div>
+                            情報の放送<br>
+                            意識的アクセス<br>
+                            競合解決
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">相転移検出器</div>
+                            臨界点β_cの推定<br>
+                            秩序パラメータψ計算<br>
+                            相転移判定
+                        </div>
+                        <div class="component-box">
+                            <div class="component-name">意思決定機構</div>
+                            確信度の計算<br>
+                            決断閾値の判定<br>
+                            行動の生成
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="border-color: var(--neuro-orange);">
+                <strong>🔧 実装の鍵：モジュール間の情報幾何学的整合性</strong>
+                <div style="line-height: 1.9;">
+                    各モジュールが生成する確率分布p(x|θ)は、すべて同じ統合的多様体M<sub>創造</sub>上の点θとして表現される。<br>
+                    これにより：<br>
+                    • 発散モジュールのサンプル → 収束モジュールの初期点<br>
+                    • 収束モジュールの出力 → 結晶化モジュールの入力<br>
+                    がシームレスに接続可能。<br><br>
+                    <span style="color: var(--neuro-purple); font-weight: 700;">
+                        → WBAの「モジュール間通信」が「多様体上の点の受け渡し」として統一的に実装できる！
+                    </span>
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong>工学的利点:</strong> 情報幾何学的定式化により、各モジュールの入出力が「多様体上の点θ」という共通フォーマットで統一。これにより、モジュールの独立開発とテストが容易になり、WBAの大規模システムとしての実装可能性が向上。
+            </div>
+        </div>
+
+        <!-- Slide 4: Code Implementation -->
+        <div class="slide">
+            <div class="slide-number">4 / 5</div>
+            <h2>💻 Pythonによる実装例：InformationGeometricWBA</h2>
+            <p class="subtitle">創造過程の完全な計算的実装</p>
+
+            <div class="code-section">
+                <div class="code-header">
+                    <div class="code-title">information_geometric_wba.py</div>
+                    <div class="code-lang">Python 3.10+</div>
+                </div>
+                <div class="code-block"><span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+<span class="code-keyword">from</span> typing <span class="code-keyword">import</span> List, Tuple, Dict
+<span class="code-keyword">from</span> dataclasses <span class="code-keyword">import</span> dataclass
+
+<span class="code-decorator">@dataclass</span>
+<span class="code-keyword">class</span> <span class="code-class">BrainState</span>:
+    <span class="code-string">"""統合的脳状態（多様体M上の点θ）"""</span>
+    theta_pfc: np.ndarray      <span class="code-comment"># 前頭前野パラメータ</span>
+    theta_dmn: np.ndarray      <span class="code-comment"># DMNパラメータ</span>
+    theta_hippocampus: np.ndarray  <span class="code-comment"># 海馬パラメータ</span>
+    theta_basal_ganglia: np.ndarray  <span class="code-comment"># 大脳基底核パラメータ</span>
+    theta_temporal: np.ndarray  <span class="code-comment"># 側頭葉パラメータ</span>
+    
+    <span class="code-keyword">def</span> <span class="code-function">to_vector</span>(self) -> np.ndarray:
+        <span class="code-string">"""多様体上の点θとしてベクトル化"""</span>
+        <span class="code-keyword">return</span> np.<span class="code-function">concatenate</span>([
+            self.theta_pfc, 
+            self.theta_dmn,
+            self.theta_hippocampus,
+            self.theta_basal_ganglia,
+            self.theta_temporal
+        ])
+
+<span class="code-keyword">class</span> <span class="code-class">InformationGeometricWBA</span>:
+    <span class="code-string">"""情報幾何学的全脳アーキテクチャ"""</span>
+    
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, dim_manifold: <span class="code-class">int</span> = <span class="code-number">512</span>):
+        self.dim = dim_manifold
+        
+        <span class="code-comment"># 各脳領域のモジュール</span>
+        self.dmn_module = <span class="code-function">DefaultModeNetwork</span>(dim_manifold)
+        self.pfc_module = <span class="code-function">PrefrontalCortex</span>(dim_manifold)
+        self.hippocampus_module = <span class="code-function">Hippocampus</span>(dim_manifold)
+        self.basal_ganglia_module = <span class="code-function">BasalGanglia</span>(dim_manifold)
+        self.temporal_module = <span class="code-function">TemporalCortex</span>(dim_manifold)
+        
+        <span class="code-comment"># 情報幾何学的計算器</span>
+        self.fisher_calculator = <span class="code-function">FisherMetricCalculator</span>()
+        self.natural_gradient_optimizer = <span class="code-function">NaturalGradientOptimizer</span>()
+        self.phase_transition_detector = <span class="code-function">PhaseTransitionDetector</span>()
+    
+    <span class="code-keyword">def</span> <span class="code-function">divergent_thinking</span>(
+        self, 
+        problem: <span class="code-class">str</span>, 
+        n_samples: <span class="code-class">int</span> = <span class="code-number">100</span>
+    ) -> List[<span class="code-class">BrainState</span>]:
+        <span class="code-string">"""発散的思考：多様体M全体の探索"""</span>
+        
+        <span class="code-comment"># DMNを活性化（前頭前野の抑制を解除）</span>
+        dmn_activity = self.dmn_module.<span class="code-function">activate</span>()
+        
+        <span class="code-comment"># 初期分布を一様分布に（エントロピー最大化）</span>
+        p_initial = <span class="code-function">uniform_distribution</span>(self.dim)
+        
+        <span class="code-comment"># 多様体M上でサンプリング</span>
+        brain_states = []
+        <span class="code-keyword">for</span> _ <span class="code-keyword">in</span> <span class="code-function">range</span>(n_samples):
+            <span class="code-comment"># ランダムな点θをサンプリング</span>
+            theta = <span class="code-function">sample_from_manifold</span>(p_initial)
+            
+            <span class="code-comment"># 各脳領域でのパラメータ生成</span>
+            state = <span class="code-class">BrainState</span>(
+                theta_pfc=self.pfc_module.<span class="code-function">generate</span>(theta, mode=<span class="code-string">'relaxed'</span>),
+                theta_dmn=self.dmn_module.<span class="code-function">generate</span>(theta, problem),
+                theta_hippocampus=self.hippocampus_module.<span class="code-function">retrieve</span>(problem),
+                theta_basal_ganglia=self.basal_ganglia_module.<span class="code-function">generate</span>(theta, mode=<span class="code-string">'exploratory'</span>),
+                theta_temporal=self.temporal_module.<span class="code-function">associate</span>(problem, theta)
+            )
+            
+            brain_states.<span class="code-function">append</span>(state)
+        
+        <span class="code-keyword">return</span> brain_states
+    
+    <span class="code-keyword">def</span> <span class="code-function">convergent_thinking</span>(
+        self, 
+        brain_states: List[<span class="code-class">BrainState</span>],
+        loss_fn
+    ) -> <span class="code-class">BrainState</span>:
+        <span class="code-string">"""収束的思考：測地線に沿った最適化"""</span>
+        
+        <span class="code-comment"># 注意ネットワークを活性化</span>
+        attention_state = self.pfc_module.<span class="code-function">activate_attention</span>()
+        
+        <span class="code-comment"># 開始点を選択（最も有望な仮説）</span>
+        theta_current = self.<span class="code-function">select_starting_point</span>(brain_states, loss_fn)
+        
+        <span class="code-comment"># 自然勾配降下法で最適化（測地線探索）</span>
+        converged = <span class="code-class">False</span>
+        iteration = <span class="code-number">0</span>
+        max_iter = <span class="code-number">1000</span>
+        
+        <span class="code-keyword">while</span> <span class="code-keyword">not</span> converged <span class="code-keyword">and</span> iteration < max_iter:
+            <span class="code-comment"># 通常の勾配を計算</span>
+            grad = self.<span class="code-function">compute_gradient</span>(theta_current, loss_fn)
+            
+            <span class="code-comment"># Fisher情報行列を計算（多様体の計量）</span>
+            G = self.fisher_calculator.<span class="code-function">compute</span>(theta_current)
+            
+            <span class="code-comment"># 自然勾配 = G^{-1} · grad</span>
+            natural_grad = self.natural_gradient_optimizer.<span class="code-function">compute</span>(G, grad)
+            
+            <span class="code-comment"># 大脳基底核による選択・抑制</span>
+            natural_grad = self.basal_ganglia_module.<span class="code-function">modulate</span>(
+                natural_grad, 
+                go_signal=self.<span class="code-function">compute_go_signal</span>(theta_current),
+                nogo_signal=self.<span class="code-function">compute_nogo_signal</span>(theta_current)
+            )
+            
+            <span class="code-comment"># パラメータ更新（測地線に沿って移動）</span>
+            theta_current = theta_current - <span class="code-number">0.01</span> * natural_grad
+            
+            <span class="code-comment"># 収束判定</span>
+            converged = np.<span class="code-function">linalg.norm</span>(natural_grad) < <span class="code-number">1e-6</span>
+            iteration += <span class="code-number">1</span>
+        
+        <span class="code-keyword">return</span> self.<span class="code-function">vector_to_brain_state</span>(theta_current)
+    
+    <span class="code-keyword">def</span> <span class="code-function">crystallization</span>(
+        self, 
+        essential_state: <span class="code-class">BrainState</span>
+    ) -> Tuple[<span class="code-class">BrainState</span>, <span class="code-class">float</span>]:
+        <span class="code-string">"""結晶化：相転移による決断"""</span>
+        
+        theta = essential_state.<span class="code-function">to_vector</span>()
+        
+        <span class="code-comment"># 逆温度βを徐々に増加（系を冷却）</span>
+        beta = <span class="code-number">0.1</span>  <span class="code-comment"># 初期値（高温）</span>
+        beta_critical = <span class="code-number">10.0</span>  <span class="code-comment"># 臨界値</span>
+        delta_beta = <span class="code-number">0.1</span>
+        
+        <span class="code-keyword">while</span> beta < beta_critical:
+            <span class="code-comment"># 自由エネルギーを計算</span>
+            F = self.<span class="code-function">compute_free_energy</span>(theta, beta)
+            
+            <span class="code-comment"># 秩序パラメータ（確信度）を計算</span>
+            psi = self.<span class="code-function">compute_order_parameter</span>(theta, beta)
+            
+            <span class="code-comment"># 相転移を検出</span>
+            <span class="code-keyword">if</span> self.phase_transition_detector.<span class="code-function">detect</span>(F, psi, beta):
+                <span class="code-comment"># γ振動を生成（40Hz）</span>
+                gamma_power = self.<span class="code-function">generate_gamma_oscillation</span>(<span class="code-number">40</span>)
+                
+                <span class="code-comment"># グローバルワークスペースに放送（意識化）</span>
+                conscious_state = self.<span class="code-function">broadcast_to_global_workspace</span>(theta)
+                
+                <span class="code-keyword">return</span> self.<span class="code-function">vector_to_brain_state</span>(conscious_state), gamma_power
+            
+            beta += delta_beta
+        
+        <span class="code-comment"># 相転移が起こらなかった場合</span>
+        <span class="code-keyword">return</span> essential_state, <span class="code-number">0.0</span>
+    
+    <span class="code-keyword">def</span> <span class="code-function">create</span>(self, problem: <span class="code-class">str</span>, loss_fn) -> Dict:
+        <span class="code-string">"""創造過程の完全な実行"""</span>
+        
+        <span class="code-comment"># Phase 1: 発散</span>
+        <span class="code-function">print</span>(<span class="code-string">f"Phase 1: Divergent thinking..."</span>)
+        divergent_states = self.<span class="code-function">divergent_thinking</span>(problem, n_samples=<span class="code-number">100</span>)
+        
+        <span class="code-comment"># Phase 2: 収束</span>
+        <span class="code-function">print</span>(<span class="code-string">f"Phase 2: Convergent thinking..."</span>)
+        essential_state = self.<span class="code-function">convergent_thinking</span>(divergent_states, loss_fn)
+        
+        <span class="code-comment"># Phase 3: 結晶化</span>
+        <span class="code-function">print</span>(<span class="code-string">f"Phase 3: Crystallization..."</span>)
+        final_state, gamma_power = self.<span class="code-function">crystallization</span>(essential_state)
+        
+        <span class="code-keyword">return</span> {
+            <span class="code-string">'divergent_states'</span>: divergent_states,
+            <span class="code-string">'essential_state'</span>: essential_state,
+            <span class="code-string">'final_state'</span>: final_state,
+            <span class="code-string">'gamma_power'</span>: gamma_power,
+            <span class="code-string">'conscious'</span>: gamma_power > <span class="code-number">0.5</span>  <span class="code-comment"># 意識的気づきの判定</span>
+        }
+
+<span class="code-comment"># 使用例</span>
+<span class="code-keyword">if</span> __name__ == <span class="code-string">"__main__"</span>:
+    <span class="code-comment"># WBAインスタンスを作成</span>
+    wba = <span class="code-function">InformationGeometricWBA</span>(dim_manifold=<span class="code-number">512</span>)
+    
+    <span class="code-comment"># 問題設定</span>
+    problem = <span class="code-string">"自動運転車の倫理的ジレンマをどう解決するか？"</span>
+    
+    <span class="code-comment"># 損失関数（最小化したい目標）</span>
+    <span class="code-keyword">def</span> <span class="code-function">loss_fn</span>(state):
+        <span class="code-comment"># 例：複数の評価基準の重み付き和</span>
+        safety_score = <span class="code-function">evaluate_safety</span>(state)
+        ethics_score = <span class="code-function">evaluate_ethics</span>(state)
+        feasibility_score = <span class="code-function">evaluate_feasibility</span>(state)
+        <span class="code-keyword">return</span> -(<span class="code-number">0.5</span> * safety_score + <span class="code-number">0.3</span> * ethics_score + <span class="code-number">0.2</span> * feasibility_score)
+    
+    <span class="code-comment"># 創造過程を実行</span>
+    result = wba.<span class="code-function">create</span>(problem, loss_fn)
+    
+    <span class="code-function">print</span>(<span class="code-string">f"\\n創造過程完了！"</span>)
+    <span class="code-function">print</span>(<span class="code-string">f"発散段階: {len(result['divergent_states'])}個のアイデア生成"</span>)
+    <span class="code-function">print</span>(<span class="code-string">f"収束段階: 本質的仮説に到達"</span>)
+    <span class="code-function">print</span>(<span class="code-string">f"結晶化: 意識的気づき = {result['conscious']}"</span>)
+    <span class="code-function">print</span>(<span class="code-string">f"γ振動強度: {result['gamma_power']:.3f}"</span>)</div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>💡 実装のポイント</strong>
+                <div style="line-height: 1.9;">
+                    <strong>1. BrainState クラス:</strong> 複数の脳領域のパラメータを統合的に表現<br>
+                    <strong>2. 発散モジュール:</strong> DMN活性化 + 一様分布サンプリング<br>
+                    <strong>3. 収束モジュール:</strong> Fisher計量 + 自然勾配 + 大脳基底核の選択・抑制<br>
+                    <strong>4. 結晶化モジュール:</strong> 相転移検出 + γ振動生成 + グローバルワークスペース<br>
+                    <strong>5. create メソッド:</strong> 3段階を統合した完全な創造プロセス
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong>拡張可能性:</strong> このフレームワークに、LCMの幾何学的トランスフォーマー、fMRIデータからの学習、個人適応など、さまざまな機能を追加可能。Pythonの実装により、PyTorch/TensorFlowとの統合も容易。
+            </div>
+        </div>
+
+        <!-- Slide 5: Research Program -->
+        <div class="slide">
+            <div class="slide-number">5 / 5</div>
+            <h2>🚀 WBA × 情報幾何学 研究プログラム</h2>
+            <p class="subtitle">山川研究グループへの具体的提案：5年間のロードマップ</p>
+
+            <div class="research-timeline">
+                <div class="timeline-phase">
+                    <div class="phase-header">Phase 1: 理論的統合</div>
+                    <div class="phase-period">2026-2027 (Year 1-2)</div>
+                    <div class="phase-content">
+                        <strong style="display: block; margin-bottom: 0.8rem; color: var(--neuro-purple);">目標：WBAモジュールの情報幾何学的定式化</strong>
+                        <ul class="phase-items">
+                            <li>各脳領域（PFC, DMN, HC, BG, TC）の活動パターンを確率分布p(x|θ)として定式化</li>
+                            <li>脳領域ごとの多様体M<sub>i</sub>とFisher計量g<sub>ij</sub>の導出</li>
+                            <li>統合的多様体M<sub>創造</sub> = M<sub>PFC</sub> × M<sub>DMN</sub> × ... の構築</li>
+                            <li>発散→収束→結晶化の軌道の理論的特徴付け</li>
+                            <li>相転移理論（Landau自由エネルギー）との対応</li>
+                        </ul>
+                        <strong style="display: block; margin-top: 1rem; color: var(--neuro-blue);">成果物：</strong>
+                        理論論文、数学的定式化の完全なドキュメント
+                    </div>
+                </div>
+
+                <div class="timeline-phase">
+                    <div class="phase-header">Phase 2: シミュレーション実装</div>
+                    <div class="phase-period">2027-2028 (Year 2-3)</div>
+                    <div class="phase-content">
+                        <strong style="display: block; margin-bottom: 0.8rem; color: var(--neuro-purple);">目標：計算可能なWBAシミュレータの構築</strong>
+                        <ul class="phase-items">
+                            <li>各脳領域モジュールのPython/PyTorch実装</li>
+                            <li>Fisher情報行列の効率的計算アルゴリズム</li>
+                            <li>自然勾配最適化器の実装（K-FAC, TRPO等の技術活用）</li>
+                            <li>相転移検出器の実装（秩序パラメータ、臨界指数の計算）</li>
+                            <li>γ振動シミュレータとグローバルワークスペースモデル</li>
+                            <li>LCMの幾何学的トランスフォーマーとの統合</li>
+                        </ul>
+                        <strong style="display: block; margin-top: 1rem; color: var(--neuro-blue);">成果物：</strong>
+                        オープンソースWBAライブラリ、シミュレーション実験結果
+                    </div>
+                </div>
+
+                <div class="timeline-phase">
+                    <div class="phase-header">Phase 3: 神経科学的検証</div>
+                    <div class="phase-period">2028-2029 (Year 3-4)</div>
+                    <div class="phase-content">
+                        <strong style="display: block; margin-bottom: 0.8rem; color: var(--neuro-purple);">目標：人間の脳活動データとの対応検証</strong>
+                        <ul class="phase-items">
+                            <li>創造課題中のfMRI実験デザイン（発散→収束→Aha体験）</li>
+                            <li>脳活動パターンの多様体解析（高次元fMRIデータ → 低次元多様体）</li>
+                            <li>シミュレーションと実測データの軌道比較</li>
+                            <li>Fisher計量の実測（脳活動の変動から計算）</li>
+                            <li>γ振動とAha体験の相関検証</li>
+                            <li>個人差の定量化（創造性スタイルの分類）</li>
+                        </ul>
+                        <strong style="display: block; margin-top: 1rem; color: var(--neuro-blue);">成果物：</strong>
+                        Nature/Science級の検証論文、公開fMRIデータセット
+                    </div>
+                </div>
+
+                <div class="timeline-phase">
+                    <div class="phase-header">Phase 4: 応用システム開発</div>
+                    <div class="phase-period">2029-2030 (Year 4-5)</div>
+                    <div class="phase-content">
+                        <strong style="display: block; margin-bottom: 0.8rem; color: var(--neuro-purple);">目標：実用的な創造支援AIシステム</strong>
+                        <ul class="phase-items">
+                            <li>個人適応型創造支援システム（個人のθ<sub>初期</sub>を学習）</li>
+                            <li>リアルタイム創造過程モニタリング（EEG/fNIRS活用）</li>
+                            <li>最適な介入タイミングの決定（βが臨界に近づいた時）</li>
+                            <li>企業イノベーション支援ツール（商品開発、R&D）</li>
+                            <li>教育への応用（創造的思考教育プログラム）</li>
+                            <li>Brain-Computer Interfaceへの統合</li>
+                        </ul>
+                        <strong style="display: block; margin-top: 1rem; color: var(--neuro-blue);">成果物：</strong>
+                        商用創造支援AIシステム、特許、スタートアップ設立
+                    </div>
+                </div>
+
+                <div class="timeline-phase">
+                    <div class="phase-header">Phase 5: 社会実装と展開</div>
+                    <div class="phase-period">2030- (Year 5+)</div>
+                    <div class="phase-content">
+                        <strong style="display: block; margin-bottom: 0.8rem; color: var(--neuro-purple);">目標：創造的AI社会の実現</strong>
+                        <ul class="phase-items">
+                            <li>教育機関での大規模導入（小中高での創造性教育）</li>
+                            <li>企業での標準ツール化（Fortune 500企業での採用）</li>
+                            <li>科学研究の加速（Nature Index上位機関での活用）</li>
+                            <li>芸術・音楽・文学への展開</li>
+                            <li>社会問題解決への応用（気候変動、貧困、紛争など）</li>
+                            <li>Human-AI協調の新しいパラダイムの確立</li>
+                        </ul>
+                        <strong style="display: block; margin-top: 1rem; color: var(--neuro-blue);">成果物：</strong>
+                        社会的インパクト、ノーベル賞級の貢献
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 2.5rem; margin-top: 2.5rem; border: 4px solid var(--neuro-orange);">
+                <h3 style="text-align: center; color: #92400e; margin-bottom: 1.5rem;">🤝 共同研究体制の提案</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+                    <div style="text-align: center;">
+                        <div style="font-weight: 700; color: #92400e; font-size: 1.1rem; margin-bottom: 0.5rem;">理論チーム</div>
+                        <div style="font-size: 0.9rem; color: #78350f; line-height: 1.7;">
+                            • 甘利俊一先生（情報幾何学）<br>
+                            • 田原真人氏（情報幾何学習得中）<br>
+                            • 片山 立（M⁶⁵理論、圏論）<br>
+                            • 数学者・理論物理学者
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-weight: 700; color: #92400e; font-size: 1.1rem; margin-bottom: 0.5rem;">実装チーム</div>
+                        <div style="font-size: 0.9rem; color: #78350f; line-height: 1.7;">
+                            • 山川宏先生（WBA）<br>
+                            • WBA研究グループ<br>
+                            • AI/ML エンジニア<br>
+                            • ソフトウェアアーキテクト
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-weight: 700; color: #92400e; font-size: 1.1rem; margin-bottom: 0.5rem;">検証チーム</div>
+                        <div style="font-size: 0.9rem; color: #78350f; line-height: 1.7;">
+                            • 神経科学者<br>
+                            • 認知心理学者<br>
+                            • fMRI/EEG 専門家<br>
+                            • 創造工学研究者（國藤流）
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 2.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.05)); border-color: var(--neuro-green); border-width: 5px;">
+                <strong style="font-size: 1.4rem; color: #065f46;">🌟 なぜこの統合が画期的か</strong>
+                <div style="line-height: 2; font-size: 1.05rem; margin-top: 1rem; color: #047857;">
+                    <strong>1. 理論と実装の完全な橋渡し:</strong><br>
+                    情報幾何学（甘利）+ 発想支援（國藤）が、WBA（山川）という具体的実装基盤を得る。<br><br>
+                    
+                    <strong>2. 検証可能性:</strong><br>
+                    数学的予測 → 計算シミュレーション → fMRI検証 の完全なループ。<br><br>
+                    
+                    <strong>3. 個人適応:</strong><br>
+                    多様体M上での個人の「創造性座標θ」を測定し、最適支援が可能。<br><br>
+                    
+                    <strong>4. スケーラビリティ:</strong><br>
+                    WBAの脳全体アーキテクチャなので、さらなる脳領域の追加が容易。<br><br>
+                    
+                    <span style="font-size: 1.2rem; font-weight: 700; color: var(--neuro-purple);">
+                        → 「創造性の科学」から「創造性の工学」へ。人類の創造的能力を飛躍的に拡張！
+                    </span>
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong style="color: var(--neuro-primary); font-size: 1.1rem;">提案者:</strong> 片山 立 (Ryu Katayama)<br>
+                夢・アーキテクティング工房（Dream Architecting Manufactory） | 連携提案先: 全脳アーキテクチャ・イニシアティブ（山川宏先生）<br>
+                M⁶⁵統合メタ理論 × 全脳アーキテクチャ × 情報幾何学<br><br>
+                <em style="color: var(--neuro-blue); font-size: 1.05rem;">
+                    「WBA × 情報幾何学 × 創造過程」— 國藤（1993）、甘利（1980s-）、山川（2010s-）、田原（2026-）、4つの流れが一つに。<br>
+                    30年の夢が、ついに実装可能な形で統合される歴史的瞬間。
+                </em>
+            </div>
+        </div>
+    </div>
+
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+</body>
+</html>

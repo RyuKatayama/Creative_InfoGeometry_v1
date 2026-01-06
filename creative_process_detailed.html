@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創造過程の情報幾何学 - 詳細解析</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700&family=Noto+Serif+JP:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.2);
+            animation: slideIn 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--success));
+        }
+
+        h1 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #1e40af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Mathematical Section */
+        .math-section {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 1rem;
+            line-height: 1.8;
+            border: 2px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .formula-title {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .formula-body {
+            color: var(--text);
+        }
+
+        .formula-explanation {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Manifold Visualization */
+        .manifold-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .viz-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .manifold-canvas {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #fafbfc, #f1f5f9);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Phase Transition Diagram */
+        .phase-diagram {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .phase-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            border: 2px solid var(--border);
+        }
+
+        .energy-landscape {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .comparison-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.1);
+            border-color: var(--secondary);
+        }
+
+        .card-label {
+            font-weight: 700;
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .card-label.divergent { background: linear-gradient(135deg, #10b981, #059669); }
+        .card-label.convergent { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .card-label.crystallization { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        .card-content {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .card-content strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Natural Gradient Visualization */
+        .gradient-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .gradient-panel {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 3px solid var(--accent);
+        }
+
+        .gradient-canvas {
+            background: white;
+            border-radius: 8px;
+            height: 350px;
+            position: relative;
+            margin-top: 1rem;
+        }
+
+        /* LCM Integration */
+        .lcm-integration {
+            background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 3px solid var(--purple);
+        }
+
+        .integration-flow {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-box {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: var(--purple);
+            font-weight: 700;
+        }
+
+        /* Code Block */
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .code-comment {
+            color: #94a3b8;
+        }
+
+        .code-keyword {
+            color: #38bdf8;
+        }
+
+        .code-function {
+            color: #a78bfa;
+        }
+
+        .code-string {
+            color: #86efac;
+        }
+
+        .code-number {
+            color: #fbbf24;
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 197, 253, 0.05));
+            border-left: 5px solid var(--secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .highlight-box strong {
+            color: var(--primary);
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        /* Innovation Points */
+        .innovation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .innovation-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.02));
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .innovation-number {
+            width: 40px;
+            height: 40px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .meta {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        
+        .nav-home-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-home-button:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+
+        @media (max-width: 1024px) {
+            .phase-diagram,
+            .gradient-comparison,
+            .innovation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+        <!-- Slide 1: B-1 Divergent Thinking -->
+        <div class="slide">
+            <div class="slide-number">1 / 6</div>
+            <h2>🌊 B-1. 発散的思考 = パラメータ多様体の探索</h2>
+            <p class="subtitle">確率分布空間Mにおける全方位的探索とエントロピー最大化</p>
+
+            <div class="math-section">
+                <h3>数学的定式化</h3>
+                
+                <div class="formula">
+                    <div class="formula-title">多様体の定義</div>
+                    <div class="formula-body">
+                        <strong>M</strong> = {p(x|θ) : θ ∈ Θ}<br><br>
+                        
+                        ここで：<br>
+                        • Θ: パラメータ空間（n次元多様体）<br>
+                        • p(x|θ): パラメータθで特徴づけられる確率分布<br>
+                        • x: 観測変数（アイデア、概念、データ）
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">発散段階の初期状態（最大エントロピー原理）</div>
+                    <div class="formula-body">
+                        p₀(θ) = <span class="code-keyword">Uniform</span>(Θ) = 1 / |Θ|<br><br>
+                        
+                        エントロピー：<br>
+                        H[p₀] = -∫ p₀(θ) log p₀(θ) dθ = log|Θ| → <strong>最大</strong><br><br>
+                        
+                        <span style="color: var(--success); font-weight: 600;">→ すべての可能性が等確率で存在</span>
+                    </div>
+                    <div class="formula-explanation">
+                        <strong>物理的解釈:</strong> ブレーンストーミングの「批判厳禁」「自由奔放」は、事前分布を一様化し、エントロピーを最大化することに対応。あらゆる方向への探索を許容。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">サンプリング過程</div>
+                    <div class="formula-body">
+                        θ₁, θ₂, ..., θₙ <span class="code-keyword">~</span> p₀(θ)<br><br>
+                        
+                        各θᵢに対応する「アイデア候補」:<br>
+                        アイデアᵢ = f(θᵢ, context)<br><br>
+                        
+                        サンプル数 n → 大 により被覆率向上<br>
+                        ブレストの「質より量」に対応
+                    </div>
+                </div>
+            </div>
+
+            <div class="manifold-container">
+                <div class="viz-title">発散段階：多様体M全体の探索</div>
+                <svg class="manifold-canvas" viewBox="0 0 1000 500">
+                    <defs>
+                        <radialGradient id="manifoldGrad">
+                            <stop offset="0%" style="stop-color:#e0f2fe;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#bae6fd;stop-opacity:0.3" />
+                        </radialGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- Parameter space Θ -->
+                    <ellipse cx="500" cy="250" rx="400" ry="200" fill="url(#manifoldGrad)" stroke="#3b82f6" stroke-width="3" opacity="0.5"/>
+                    
+                    <!-- Grid lines -->
+                    <g stroke="#94a3b8" stroke-width="1" opacity="0.3">
+                        <path d="M 100 250 Q 300 200, 500 180 T 900 250"/>
+                        <path d="M 100 250 Q 300 300, 500 320 T 900 250"/>
+                        <path d="M 200 100 Q 400 200, 500 250 T 600 400"/>
+                        <path d="M 300 100 Q 450 200, 500 250 T 700 400"/>
+                    </g>
+                    
+                    <!-- Random samples (θ₁, θ₂, ..., θₙ) -->
+                    <g>
+                        <!-- Sample points with animation -->
+                        <circle cx="200" cy="200" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="0s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="0s" fill="freeze"/>
+                        </circle>
+                        <circle cx="350" cy="180" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="0.2s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="0.2s" fill="freeze"/>
+                        </circle>
+                        <circle cx="520" cy="220" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="0.4s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="0.4s" fill="freeze"/>
+                        </circle>
+                        <circle cx="680" cy="190" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="0.6s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="0.6s" fill="freeze"/>
+                        </circle>
+                        <circle cx="800" cy="240" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="0.8s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="0.8s" fill="freeze"/>
+                        </circle>
+                        <circle cx="280" cy="300" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="1s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="1s" fill="freeze"/>
+                        </circle>
+                        <circle cx="450" cy="330" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="1.2s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="1.2s" fill="freeze"/>
+                        </circle>
+                        <circle cx="620" cy="310" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="1.4s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="1.4s" fill="freeze"/>
+                        </circle>
+                        <circle cx="750" cy="280" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="1.6s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="1.6s" fill="freeze"/>
+                        </circle>
+                        <circle cx="380" cy="250" r="8" fill="#10b981" opacity="0">
+                            <animate attributeName="opacity" values="0;1;1" dur="3s" begin="1.8s" fill="freeze"/>
+                            <animate attributeName="r" values="4;8;8" dur="3s" begin="1.8s" fill="freeze"/>
+                        </circle>
+                    </g>
+                    
+                    <!-- Labels -->
+                    <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="#3b82f6">
+                        パラメータ空間 Θ（多様体M）
+                    </text>
+                    <text x="500" y="480" text-anchor="middle" font-size="14" fill="#64748b">
+                        p₀(θ) = Uniform → 全方位的サンプリング
+                    </text>
+                    
+                    <!-- Sample labels -->
+                    <text x="200" y="185" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">θ₁</text>
+                    <text x="350" y="165" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">θ₂</text>
+                    <text x="520" y="205" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">θ₃</text>
+                    <text x="680" y="175" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">θ₄</text>
+                </svg>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="card-label divergent">國藤モデル（1993）</div>
+                    <div class="card-content">
+                        <strong>問題提起・現状把握</strong><br>
+                        • 虚心坦懐に360度から情報収集<br>
+                        • ブレスト4原則<br>
+                        • 「すべてがある」状態<br>
+                        • 気にかかるデータの収集
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label divergent">情報幾何学的解釈</div>
+                    <div class="card-content">
+                        <strong>多様体M全体の探索</strong><br>
+                        • p₀(θ) = Uniform（一様分布）<br>
+                        • エントロピー最大化<br>
+                        • Θ空間の広範囲サンプリング<br>
+                        • 事前バイアスの排除
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label divergent">LCM (2024-2025)</div>
+                    <div class="card-content">
+                        <strong>トピック階層生成</strong><br>
+                        • 幅優先探索（BFS）<br>
+                        • 7,000トピック生成<br>
+                        • LLMによる発散的生成<br>
+                        • 深さ5までの階層構造
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label divergent">脳科学的基盤</div>
+                    <div class="card-content">
+                        <strong>広域ネットワーク活性化</strong><br>
+                        • デフォルトモードネットワーク<br>
+                        • 前頭前野の抑制解除<br>
+                        • 連想ネットワークの拡散<br>
+                        • α波優位状態
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta">
+                <strong>鍵となる洞察:</strong> 発散的思考は、確率分布空間における最大エントロピー状態からのランダムサンプリング。「批判しない」「自由に」というブレストの原則は、事前分布の一様化という数学的操作に対応。
+            </div>
+        </div>
+
+        <!-- Slide 2: B-2 Convergent Thinking -->
+        <div class="slide">
+            <div class="slide-number">2 / 6</div>
+            <h2>🎯 B-2. 収束的思考 = 測地線への収束</h2>
+            <p class="subtitle">Fisher計量に基づく多様体上の最短経路探索</p>
+
+            <div class="math-section">
+                <h3>Fisher情報計量</h3>
+                
+                <div class="formula">
+                    <div class="formula-title">Fisher情報行列</div>
+                    <div class="formula-body">
+                        g<sub>ij</sub>(θ) = E<sub>x~p(x|θ)</sub>[∂log p(x|θ)/∂θ<sub>i</sub> · ∂log p(x|θ)/∂θ<sub>j</sub>]<br><br>
+                        
+                        = -E<sub>x~p(x|θ)</sub>[∂²log p(x|θ)/∂θ<sub>i</sub>∂θ<sub>j</sub>]
+                    </div>
+                    <div class="formula-explanation">
+                        <strong>幾何学的意味:</strong> Fisher計量g<sub>ij</sub>は、多様体M上の「真の距離」を定義。パラメータθの小さな変化が、確率分布p(x|θ)にどれだけの影響を与えるかを測る。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">測地線方程式</div>
+                    <div class="formula-body">
+                        d²θ<sup>k</sup>/dt² + Γ<sup>k</sup><sub>ij</sub> (dθ<sup>i</sup>/dt)(dθ<sup>j</sup>/dt) = 0<br><br>
+                        
+                        Γ<sup>k</sup><sub>ij</sub>: Christoffel記号（接続係数）<br>
+                        Γ<sup>k</sup><sub>ij</sub> = (1/2) g<sup>kl</sup> (∂g<sub>il</sub>/∂θ<sub>j</sub> + ∂g<sub>jl</sub>/∂θ<sub>i</sub> - ∂g<sub>ij</sub>/∂θ<sub>l</sub>)
+                    </div>
+                    <div class="formula-explanation">
+                        <strong>収束的思考の本質:</strong> 多様体M上で、現在の状態θから目標状態θ*へ向かう「最短経路」（測地線）に沿って移動。これが國藤先生の言う「本質追求」の数学的実体。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">KLダイバージェンスと距離</div>
+                    <div class="formula-body">
+                        D<sub>KL</sub>(p(x|θ) || p(x|θ+dθ)) ≈ (1/2) g<sub>ij</sub>(θ) dθ<sup>i</sup> dθ<sup>j</sup><br><br>
+                        
+                        距離（測地線長）:<br>
+                        d(θ₁, θ₂) = ∫<sub>γ</sub> √(g<sub>ij</sub> (dθ<sup>i</sup>/dt)(dθ<sup>j</sup>/dt)) dt
+                    </div>
+                    <div class="formula-explanation">
+                        KLダイバージェンスの無限小版がFisher計量。測地線は、このKLダイバージェンスを最小化する経路。
+                    </div>
+                </div>
+            </div>
+
+            <div class="manifold-container">
+                <div class="viz-title">収束段階：測地線に沿った最適化</div>
+                <svg class="manifold-canvas" viewBox="0 0 1000 500">
+                    <!-- Curved manifold surface -->
+                    <path d="M 100 400 Q 300 300, 500 200 T 900 100" 
+                          fill="none" stroke="#cbd5e1" stroke-width="2" opacity="0.5"/>
+                    <path d="M 100 350 Q 300 250, 500 150 T 900 50" 
+                          fill="none" stroke="#cbd5e1" stroke-width="2" opacity="0.5"/>
+                    
+                    <!-- Curvature visualization -->
+                    <ellipse cx="500" cy="250" rx="350" ry="180" 
+                             fill="url(#manifoldGrad)" stroke="#3b82f6" stroke-width="2" opacity="0.4"/>
+                    
+                    <!-- Initial scattered points (from divergent phase) -->
+                    <g opacity="0.3">
+                        <circle cx="200" cy="320" r="6" fill="#10b981"/>
+                        <circle cx="350" cy="280" r="6" fill="#10b981"/>
+                        <circle cx="650" cy="240" r="6" fill="#10b981"/>
+                        <circle cx="800" cy="200" r="6" fill="#10b981"/>
+                    </g>
+                    
+                    <!-- Geodesic path -->
+                    <path d="M 200 320 Q 400 260, 700 160" 
+                          stroke="#3b82f6" stroke-width="5" fill="none" 
+                          stroke-dasharray="2000" stroke-dashoffset="2000">
+                        <animate attributeName="stroke-dashoffset" 
+                                 from="2000" to="0" dur="3s" fill="freeze"/>
+                    </path>
+                    
+                    <!-- Current position marker -->
+                    <circle cx="200" cy="320" r="12" fill="#3b82f6" stroke="white" stroke-width="3">
+                        <animate attributeName="cx" values="200;700" dur="3s" fill="freeze"/>
+                        <animate attributeName="cy" values="320;160" dur="3s" fill="freeze"/>
+                    </circle>
+                    
+                    <!-- Target marker -->
+                    <circle cx="700" cy="160" r="15" fill="#f59e0b" stroke="white" stroke-width="3">
+                        <animate attributeName="r" values="15;18;15" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- Non-geodesic paths (inefficient) -->
+                    <path d="M 200 320 L 200 180 L 700 180 L 700 160" 
+                          stroke="#ef4444" stroke-width="2" fill="none" 
+                          stroke-dasharray="5,5" opacity="0.5"/>
+                    
+                    <!-- Curvature indicators -->
+                    <g stroke="#64748b" stroke-width="1" opacity="0.4">
+                        <circle cx="350" cy="260" r="80" fill="none"/>
+                        <circle cx="550" cy="200" r="70" fill="none"/>
+                    </g>
+                    
+                    <!-- Labels -->
+                    <text x="200" y="350" text-anchor="middle" font-size="13" font-weight="600" fill="#3b82f6">
+                        θ<tspan baseline-shift="sub" font-size="10">start</tspan>
+                    </text>
+                    <text x="700" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="#f59e0b">
+                        θ<tspan baseline-shift="sub" font-size="10">*</tspan> (本質)
+                    </text>
+                    <text x="400" y="380" text-anchor="middle" font-size="12" fill="#3b82f6" font-weight="600">
+                        測地線（最短経路）
+                    </text>
+                    <text x="300" cy="230" text-anchor="middle" font-size="11" fill="#ef4444">
+                        非効率な経路
+                    </text>
+                    <text x="500" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="#3b82f6">
+                        多様体M上での測地線探索
+                    </text>
+                </svg>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="card-label convergent">國藤モデル（1993）</div>
+                    <div class="card-content">
+                        <strong>本質追求</strong><br>
+                        • 己を空しうして情報の訴えを聴く<br>
+                        • 非本質的情報の捨象<br>
+                        • すべてを包括する概念の形成<br>
+                        • 仮説の生成
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">情報幾何学的解釈</div>
+                    <div class="card-content">
+                        <strong>測地線に沿った最適化</strong><br>
+                        • Fisher計量gによる真の距離<br>
+                        • KLダイバージェンス最小化<br>
+                        • 多様体の曲率を考慮<br>
+                        • 最短経路の探索
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">LCM (2024-2025)</div>
+                    <div class="card-content">
+                        <strong>幾何学的トランスフォーマー</strong><br>
+                        • エッジ・三角形を通じた伝播<br>
+                        • 測地線平均の計算<br>
+                        • 因果的に関連する概念の接近<br>
+                        • UMAP埋め込み
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">脳科学的基盤</div>
+                    <div class="card-content">
+                        <strong>選択的注意ネットワーク</strong><br>
+                        • 前頭前野の実行制御<br>
+                        • 頭頂葉の注意制御<br>
+                        • ボトムアップ情報の統合<br>
+                        • β波・γ波優位状態
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>🔑 收束思考の核心的洞察</strong>
+                國藤先生の「己を空しうして」とは、事前バイアスを排除し、データ（Fisher計量）が示す「真の距離」に従うこと。これは甘利先生の自然勾配法の本質と完全に一致。多様体の幾何学的構造（曲率）を無視した通常の勾配降下法は、遠回りになる。
+            </div>
+
+            <div class="meta">
+                <strong>測地線の物理的意味:</strong> 光が屈折率の異なる媒質を通るとき、Fermatの原理（最小時間）に従うように、思考も多様体の曲率に従って「最短経路」を辿る。これが効率的な本質追求。
+            </div>
+        </div>
+
+        <!-- Slide 3: D-2 Amari's Natural Gradient -->
+        <div class="slide">
+            <div class="slide-number">3 / 6</div>
+            <h2>⚡ D-2. 甘利先生の自然勾配法：収束思考の数学的実装</h2>
+            <p class="subtitle">通常勾配vs自然勾配：ユークリッド空間vsリーマン多様体</p>
+
+            <div class="gradient-comparison">
+                <div class="gradient-panel" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: var(--danger);">
+                    <h3 style="color: var(--danger);">通常の勾配降下法</h3>
+                    <div class="formula" style="background: white; margin-top: 1rem;">
+                        <div class="formula-body">
+                            θ<sup>(t+1)</sup> = θ<sup>(t)</sup> - η ∇L(θ)<br><br>
+                            
+                            ∇L(θ) = [∂L/∂θ₁, ∂L/∂θ₂, ..., ∂L/∂θₙ]<sup>T</sup>
+                        </div>
+                        <div class="formula-explanation" style="color: var(--danger);">
+                            <strong>問題点:</strong><br>
+                            • ユークリッド距離を仮定<br>
+                            • パラメータの再パラメータ化に依存<br>
+                            • 多様体の曲率を無視<br>
+                            • 収束が遅い（プラトー問題）
+                        </div>
+                    </div>
+                    
+                    <svg class="gradient-canvas" viewBox="0 0 400 350">
+                        <!-- Euclidean grid -->
+                        <g stroke="#cbd5e1" stroke-width="1">
+                            <line x1="0" y1="100" x2="400" y2="100"/>
+                            <line x1="0" y1="150" x2="400" y2="150"/>
+                            <line x1="0" y1="200" x2="400" y2="200"/>
+                            <line x1="0" y1="250" x2="400" y2="250"/>
+                            <line x1="100" y1="0" x2="100" y2="350"/>
+                            <line x1="150" y1="0" x2="150" y2="350"/>
+                            <line x1="200" y1="0" x2="200" y2="350"/>
+                            <line x1="250" y1="0" x2="250" y2="350"/>
+                        </g>
+                        
+                        <!-- Inefficient path -->
+                        <path d="M 80 300 L 100 280 L 120 260 L 140 245 L 160 232 L 180 221 L 200 212 L 220 205 L 240 200 L 260 197 L 280 195 L 300 194 L 320 193.5" 
+                              stroke="#ef4444" stroke-width="4" fill="none"/>
+                        
+                        <!-- Start and end -->
+                        <circle cx="80" cy="300" r="10" fill="#ef4444"/>
+                        <circle cx="320" cy="193.5" r="12" fill="#dc2626"/>
+                        
+                        <text x="200" y="340" text-anchor="middle" font-size="14" fill="#ef4444" font-weight="600">
+                            遠回りな経路（ジグザグ）
+                        </text>
+                    </svg>
+                </div>
+
+                <div class="gradient-panel">
+                    <h3 style="color: var(--accent);">甘利の自然勾配法 (1998)</h3>
+                    <div class="formula" style="background: white; margin-top: 1rem;">
+                        <div class="formula-body">
+                            θ<sup>(t+1)</sup> = θ<sup>(t)</sup> - η <strong>G<sup>-1</sup>(θ)</strong> ∇L(θ)<br><br>
+                            
+                            G(θ) = Fisher情報行列 = [g<sub>ij</sub>(θ)]<br>
+                            = E[∂log p/∂θ<sub>i</sub> · ∂log p/∂θ<sub>j</sub>]
+                        </div>
+                        <div class="formula-explanation" style="color: var(--accent);">
+                            <strong>革新性:</strong><br>
+                            • 多様体の曲率を考慮<br>
+                            • 再パラメータ化不変<br>
+                            • 測地線に沿った移動<br>
+                            • 収束が高速
+                        </div>
+                    </div>
+                    
+                    <svg class="gradient-canvas" viewBox="0 0 400 350">
+                        <!-- Curved manifold grid -->
+                        <g stroke="#cbd5e1" stroke-width="1" opacity="0.6">
+                            <path d="M 0 100 Q 200 105, 400 100"/>
+                            <path d="M 0 150 Q 200 155, 400 150"/>
+                            <path d="M 0 200 Q 200 210, 400 200"/>
+                            <path d="M 0 250 Q 200 270, 400 250"/>
+                            <path d="M 100 0 Q 105 175, 100 350"/>
+                            <path d="M 150 0 Q 155 175, 150 350"/>
+                            <path d="M 200 0 Q 210 175, 200 350"/>
+                            <path d="M 250 0 Q 255 175, 250 350"/>
+                        </g>
+                        
+                        <!-- Efficient geodesic path -->
+                        <path d="M 80 300 Q 180 240, 320 193.5" 
+                              stroke="#f59e0b" stroke-width="4" fill="none"/>
+                        
+                        <!-- Start and end -->
+                        <circle cx="80" cy="300" r="10" fill="#f59e0b"/>
+                        <circle cx="320" cy="193.5" r="12" fill="#d97706"/>
+                        
+                        <text x="200" y="340" text-anchor="middle" font-size="14" fill="#f59e0b" font-weight="600">
+                            最短経路（測地線）
+                        </text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="math-section">
+                <h3>自然勾配の幾何学的意味</h3>
+                
+                <div class="formula">
+                    <div class="formula-title">多様体上の勾配</div>
+                    <div class="formula-body">
+                        通常の勾配: ∇L = ∂L/∂θ （座標系に依存）<br><br>
+                        
+                        自然勾配: ∇̃L = G<sup>-1</sup> ∇L （座標系不変）<br><br>
+                        
+                        ここで G<sup>-1</sup> は逆Fisher情報行列（計量テンソルの逆）
+                    </div>
+                    <div class="formula-explanation">
+                        自然勾配∇̃Lは、多様体M上で本当に「最も急な方向」を指す。通常の勾配∇Lは、ユークリッド空間での最急方向であり、多様体の曲がり方を無視している。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">再パラメータ化不変性</div>
+                    <div class="formula-body">
+                        パラメータ変換: θ → ψ = f(θ)<br><br>
+                        
+                        通常の勾配:<br>
+                        ∇<sub>ψ</sub>L = (∂θ/∂ψ)<sup>T</sup> ∇<sub>θ</sub>L （変化する）<br><br>
+                        
+                        自然勾配:<br>
+                        G<sup>-1</sup><sub>ψ</sub> ∇<sub>ψ</sub>L = G<sup>-1</sup><sub>θ</sub> ∇<sub>θ</sub>L （不変）
+                    </div>
+                    <div class="formula-explanation">
+                        自然勾配は、どのようにパラメータ化しても同じ方向を指す。これは幾何学的に本質的な性質。
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.05)); border-color: var(--accent);">
+                <strong>🎓 國藤先生と甘利先生の思想的共鳴</strong>
+                國藤先生（1993）：「己を空しうして関連情報の訴えかける心を冷静に判断していく」<br>
+                甘利先生（1998）：「多様体の幾何学的構造（Fisher計量）に従って最適化する」<br><br>
+                <span style="color: var(--accent); font-weight: 700;">両者とも「データ/情報が示す本質的な構造」に従うことの重要性を指摘！</span>
+            </div>
+
+            <div class="code-block">
+<span class="code-comment"># 自然勾配法の実装例（概念的）</span>
+<span class="code-keyword">def</span> <span class="code-function">natural_gradient_descent</span>(theta, data, learning_rate):
+    <span class="code-comment"># 通常の勾配を計算</span>
+    grad = <span class="code-function">compute_gradient</span>(theta, data)
+    
+    <span class="code-comment"># Fisher情報行列を計算</span>
+    fisher = <span class="code-function">compute_fisher_information</span>(theta, data)
+    
+    <span class="code-comment"># 自然勾配 = Fisher情報行列の逆 × 通常の勾配</span>
+    natural_grad = <span class="code-function">np.linalg.solve</span>(fisher, grad)
+    
+    <span class="code-comment"># パラメータ更新（測地線に沿った移動）</span>
+    theta_new = theta - learning_rate * natural_grad
+    
+    <span class="code-keyword">return</span> theta_new
+            </div>
+
+            <div class="meta">
+                <strong>応用分野:</strong> 自然勾配法は、深層学習（Adam、K-FAC）、強化学習（TRPO、PPO）、ベイズ推論（変分推論）など、現代AIの基礎技術として広く利用されている。
+            </div>
+        </div>
+
+        <!-- Slide 4: B-3 Crystallization -->
+        <div class="slide">
+            <div class="slide-number">4 / 6</div>
+            <h2>💎 B-3. アイディア結晶化 = 相転移現象</h2>
+            <p class="subtitle">臨界点における自発的対称性の破れと秩序形成</p>
+
+            <div class="phase-diagram">
+                <div class="phase-panel">
+                    <h3>自由エネルギー地形</h3>
+                    <svg class="energy-landscape" viewBox="0 0 400 300">
+                        <!-- High temperature (before crystallization) -->
+                        <g id="high-temp">
+                            <text x="200" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="#64748b">
+                                高温（結晶化前）β &lt; β<tspan baseline-shift="sub" font-size="10">c</tspan>
+                            </text>
+                            <path d="M 50 250 Q 200 220, 350 250" 
+                                  stroke="#64748b" stroke-width="3" fill="none"/>
+                            <circle cx="200" cy="220" r="8" fill="#64748b"/>
+                            <text x="200" y="210" text-anchor="middle" font-size="11" fill="#64748b">
+                                平坦（複数仮説が共存）
+                            </text>
+                        </g>
+                        
+                        <!-- Low temperature (after crystallization) -->
+                        <g id="low-temp" transform="translate(0, 0)">
+                            <text x="200" y="160" text-anchor="middle" font-size="14" font-weight="600" fill="#f59e0b">
+                                低温（結晶化後）β &gt; β<tspan baseline-shift="sub" font-size="10">c</tspan>
+                            </text>
+                            <path d="M 50 250 Q 120 240, 180 180 Q 200 140, 220 180 Q 280 240, 350 250" 
+                                  stroke="#f59e0b" stroke-width="3" fill="none"/>
+                            <circle cx="200" cy="140" r="10" fill="#f59e0b"/>
+                            <path d="M 190 145 L 200 135 L 210 145" stroke="white" stroke-width="2" fill="none"/>
+                            <text x="200" y="125" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="600">
+                                鋭い最小値
+                            </text>
+                        </g>
+                    </svg>
+                    
+                    <div class="formula" style="margin-top: 1rem;">
+                        <div class="formula-title">自由エネルギー</div>
+                        <div class="formula-body" style="font-size: 0.9rem;">
+                            F(θ, β) = -β<sup>-1</sup> log Z(θ)<br>
+                            Z(θ) = ∫ exp(-βE(x, θ)) dx<br><br>
+                            
+                            β: 逆温度 = 1/(k<sub>B</sub>T)<br>
+                            E(x, θ): エネルギー関数
+                        </div>
+                    </div>
+                </div>
+
+                <div class="phase-panel">
+                    <h3>秩序パラメータの変化</h3>
+                    <svg class="energy-landscape" viewBox="0 0 400 300">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                                    refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/>
+                            </marker>
+                        </defs>
+                        
+                        <!-- Axes -->
+                        <line x1="50" y1="250" x2="350" y2="250" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <line x1="50" y1="250" x2="50" y2="50" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <text x="350" y="270" text-anchor="end" font-size="12" fill="#64748b">β (逆温度)</text>
+                        <text x="40" y="60" text-anchor="end" font-size="12" fill="#64748b">ψ (秩序)</text>
+                        
+                        <!-- Phase transition curve -->
+                        <path d="M 50 240 L 180 240 Q 200 200, 220 100 L 350 100" 
+                              stroke="#f59e0b" stroke-width="4" fill="none"/>
+                        
+                        <!-- Critical point -->
+                        <circle cx="200" cy="200" r="12" fill="#ef4444" stroke="white" stroke-width="3">
+                            <animate attributeName="r" values="12;15;12" dur="1.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <text x="200" y="185" text-anchor="middle" font-size="13" fill="#ef4444" font-weight="700">
+                            β<tspan baseline-shift="sub" font-size="10">c</tspan>
+                        </text>
+                        
+                        <!-- Regions -->
+                        <text x="120" y="220" text-anchor="middle" font-size="11" fill="#64748b">
+                            無秩序相<br/>(ψ≈0)
+                        </text>
+                        <text x="280" y="120" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="600">
+                            秩序相<br/>(ψ≠0)
+                        </text>
+                    </svg>
+                    
+                    <div class="formula" style="margin-top: 1rem;">
+                        <div class="formula-title">秩序パラメータ</div>
+                        <div class="formula-body" style="font-size: 0.9rem;">
+                            ψ = 「確信度」「一貫性」<br><br>
+                            
+                            結晶化前: ψ ≈ 0<br>
+                            （複数仮説が競合）<br><br>
+                            
+                            結晶化後: ψ ≠ 0<br>
+                            （一つの仮説に収束）
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="math-section">
+                <h3>相転移の数学的記述</h3>
+                
+                <div class="formula">
+                    <div class="formula-title">Landau自由エネルギー</div>
+                    <div class="formula-body">
+                        F(ψ, β) = F₀ + a(β - β<sub>c</sub>)ψ² + bψ⁴<br><br>
+                        
+                        β &lt; β<sub>c</sub>: 最小値は ψ = 0 （無秩序相）<br>
+                        β &gt; β<sub>c</sub>: 最小値は ψ ≠ 0 （秩序相）
+                    </div>
+                    <div class="formula-explanation">
+                        臨界点β<sub>c</sub>を超えると、自由エネルギーの形状が劇的に変化。対称性が自発的に破れ、系が特定の状態（ψ≠0）を選択する。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">臨界指数と普遍性</div>
+                    <div class="formula-body">
+                        ψ ∝ (β - β<sub>c</sub>)<sup>α</sup> （β → β<sub>c</sub><sup>+</sup>）<br>
+                        C ∝ |β - β<sub>c</sub>|<sup>-γ</sup> （比熱の発散）<br>
+                        ξ ∝ |β - β<sub>c</sub>|<sup>-ν</sup> （相関長の発散）
+                    </div>
+                    <div class="formula-explanation">
+                        臨界点近傍では、系のスケールに依存しない「普遍的」な振る舞いが現れる。これが「インスピレーション」の突然性の数学的基盤。
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="card-label crystallization">國藤モデル（1993）</div>
+                    <div class="card-content">
+                        <strong>アイディア結晶化</strong><br>
+                        • インスピレーション<br>
+                        • 直観的評価<br>
+                        • 最も有効な仮説の採択<br>
+                        • 評価基準の顕在化<br>
+                        • 複数候補からの決断
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label crystallization">情報幾何学的解釈</div>
+                    <div class="card-content">
+                        <strong>相転移現象</strong><br>
+                        • 臨界点βcでの状態変化<br>
+                        • 自発的対称性の破れ<br>
+                        • 自由エネルギーの急変<br>
+                        • 秩序パラメータψの出現<br>
+                        • 多様体の特異点通過
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label crystallization">物理系との対応</div>
+                    <div class="card-content">
+                        <strong>結晶化・磁化</strong><br>
+                        • 水→氷（構造の出現）<br>
+                        • 常磁性→強磁性（磁化）<br>
+                        • 液体→液晶（配向秩序）<br>
+                        • ガラス転移（動的凍結）<br>
+                        すべて同じ数学的構造
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label crystallization">脳科学的基盤</div>
+                    <div class="card-content">
+                        <strong>神経ネットワークの相転移</strong><br>
+                        • ニューロン集団の同期<br>
+                        • アトラクター状態への収束<br>
+                        • γ振動（40Hz）の出現<br>
+                        • 意識的気づき（Aha体験）
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05)); border-color: var(--danger);">
+                <strong>⚡ インスピレーションの突然性の理由</strong>
+                相転移は連続的ではなく、臨界点で「突然」起こる。これが「Aha!体験」の数学的説明。比熱Cが発散（C→∞）することは、系が極めて敏感になり、わずかな刺激で大きな変化が起こることを意味する。國藤先生の「インスピレーション」は、この臨界現象そのもの。
+            </div>
+
+            <div class="meta">
+                <strong>学習理論との関係:</strong> 渡辺澄夫の特異学習理論では、神経回路網の学習過程を相転移として記述。パラメータ空間の特異点（Fisher計量が定義できない点）を通過するとき、汎化性能が劇的に向上。
+            </div>
+        </div>
+
+        <!-- Slide 5: C. LCM Integration -->
+        <div class="slide">
+            <div class="slide-number">5 / 6</div>
+            <h2>🔗 C. LCM論文との驚くべき対応</h2>
+            <p class="subtitle">大規模因果モデルの幾何学的トランスフォーマーは情報幾何学的創造過程の実装</p>
+
+            <div class="lcm-integration">
+                <h3>LCMアーキテクチャの情報幾何学的解釈</h3>
+                
+                <div class="integration-flow">
+                    <div class="flow-box" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 2px solid var(--success);">
+                        <strong style="color: #065f46;">Module 1-3: 発散</strong><br>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem; color: #047857;">
+                            トピック階層生成<br>
+                            → 因果質問生成<br>
+                            → 因果陳述生成
+                        </div>
+                    </div>
+                    
+                    <div class="flow-arrow">→</div>
+                    
+                    <div class="flow-box" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid var(--secondary);">
+                        <strong style="color: #1e40af;">Module 4-5: 収束</strong><br>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem; color: #1e3a8a;">
+                            関係トリプル抽出<br>
+                            → GT埋め込み<br>
+                            → UMAP可視化
+                        </div>
+                    </div>
+                    
+                    <div class="flow-arrow">→</div>
+                    
+                    <div class="flow-box" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid var(--accent);">
+                        <strong style="color: #92400e;">Module 6: 統合</strong><br>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem; color: #78350f;">
+                            トポススライス<br>
+                            → 因果推論器<br>
+                            → 意思決定支援
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="math-section">
+                <h3>幾何学的トランスフォーマー（GT）の数学的本質</h3>
+                
+                <div class="formula">
+                    <div class="formula-title">通常のGraph Neural Network (GNN)</div>
+                    <div class="formula-body">
+                        h<sub>v</sub><sup>(t+1)</sup> = σ(W · Σ<sub>u∈N(v)</sub> h<sub>u</sub><sup>(t)</sup> + b)<br><br>
+                        
+                        メッセージ集約: <strong>線形和</strong>（ユークリッド空間）
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">幾何学的トランスフォーマー（GT）</div>
+                    <div class="formula-body">
+                        m<sub>v</sub> = <strong>ExpMap</strong>(Σ<sub>u∈N(v)</sub> w<sub>u</sub> · <strong>LogMap</strong>(h<sub>u</sub>))<br><br>
+                        
+                        LogMap: 多様体 → 接空間<br>
+                        ExpMap: 接空間 → 多様体<br><br>
+                        
+                        <span style="color: var(--accent); font-weight: 700;">→ 測地線平均（Fréchet mean）の計算</span>
+                    </div>
+                    <div class="formula-explanation">
+                        GTは、リーマン多様体上での情報統合を実装。これは甘利先生の自然勾配法の離散版に相当。
+                    </div>
+                </div>
+
+                <div class="formula">
+                    <div class="formula-title">GTの収束保証（論文の実験結果）</div>
+                    <div class="formula-body">
+                        三角形検出タスク:<br>
+                        • エッジのみのGT: 54.87%<br>
+                        • 三角形を含むGT: <strong>100%</strong><br><br>
+                        
+                        → 高次構造（simplicial complex）の重要性
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+<span class="code-comment"># GTのメッセージパッシング（概念的）</span>
+<span class="code-keyword">def</span> <span class="code-function">geometric_transformer_layer</span>(nodes, edges, triangles):
+    <span class="code-comment"># 各ノードの埋め込みベクトル</span>
+    embeddings = {<span class="code-string">'node_i'</span>: h_i <span class="code-keyword">for</span> node_i, h_i <span class="code-keyword">in</span> nodes}
+    
+    <span class="code-keyword">for</span> node <span class="code-keyword">in</span> nodes:
+        <span class="code-comment"># 1. 近傍ノードのメッセージを接空間に写像</span>
+        tangent_vectors = []
+        <span class="code-keyword">for</span> neighbor <span class="code-keyword">in</span> <span class="code-function">get_neighbors</span>(node):
+            <span class="code-comment"># LogMap: 多様体 → 接空間</span>
+            tangent = <span class="code-function">log_map</span>(embeddings[neighbor], base=embeddings[node])
+            tangent_vectors.<span class="code-function">append</span>(tangent)
+        
+        <span class="code-comment"># 2. 接空間で線形結合</span>
+        combined = <span class="code-function">weighted_sum</span>(tangent_vectors)
+        
+        <span class="code-comment"># 3. ExpMap: 接空間 → 多様体（測地線平均）</span>
+        new_embedding = <span class="code-function">exp_map</span>(combined, base=embeddings[node])
+        
+        <span class="code-comment"># 4. 三角形（2-単体）からのメッセージも統合</span>
+        triangle_messages = <span class="code-function">aggregate_triangle_messages</span>(node, triangles)
+        final_embedding = <span class="code-function">combine</span>(new_embedding, triangle_messages)
+        
+        embeddings[node] = final_embedding
+    
+    <span class="code-keyword">return</span> embeddings
+            </code>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="card-label convergent">國藤モデル</div>
+                    <div class="card-content">
+                        <strong>収束的思考</strong><br>
+                        関連情報を構造化<br>
+                        本質的情報の抽出<br>
+                        すべてを包括する概念形成
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">甘利の自然勾配</div>
+                    <div class="card-content">
+                        <strong>連続最適化</strong><br>
+                        Fisher計量による測地線<br>
+                        パラメータ空間での移動<br>
+                        再パラメータ化不変
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">LCMのGT</div>
+                    <div class="card-content">
+                        <strong>離散最適化</strong><br>
+                        グラフ上の測地線平均<br>
+                        概念空間での情報統合<br>
+                        幾何学的メッセージパッシング
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="card-label convergent">統一的理解</div>
+                    <div class="card-content">
+                        <strong>情報幾何学</strong><br>
+                        すべて「多様体上の測地線」<br>
+                        Fisher計量が真の距離<br>
+                        本質への最短経路
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>🎯 LCMが実証したこと</strong>
+                LCMの幾何学的トランスフォーマーは、54,514個の概念ノードと57,390個の因果関係を、情報幾何学的に整理することに成功。これは、國藤先生が30年前に構想した「発想支援システム」が、甘利先生の情報幾何学により、ついに大規模実装可能になったことを意味する。
+            </div>
+
+            <div class="meta">
+                <strong>今後の拡張可能性:</strong> LCMに「動的ネットワーク生成」と「相転移検出」を追加することで、発散→収束→結晶化の全プロセスを完全に実装できる。これが田原さんの目指す「確率的ネットワーク生成の数理」。
+            </div>
+        </div>
+
+        <!-- Slide 6: F-2 Revolutionary Impact -->
+        <div class="slide">
+            <div class="slide-number">6 / 6</div>
+            <h2>🌟 F-2. 情報幾何学的統合の革新性</h2>
+            <p class="subtitle">30年の研究を統一し、創造科学の新時代を開く</p>
+
+            <div class="innovation-grid">
+                <div class="innovation-card">
+                    <div class="innovation-number">1</div>
+                    <h3 style="color: var(--success); margin-bottom: 1rem;">解釈から数式へ</h3>
+                    <div style="line-height: 1.7; color: var(--text);">
+                        <strong>従来:</strong> 創造過程は人間の内省と解釈で記述<br>
+                        <strong>革新:</strong> Fisher計量、測地線、相転移という厳密な数学で定式化<br><br>
+                        <span style="color: var(--success); font-weight: 600;">→ 予測・制御・最適化が可能に</span>
+                    </div>
+                </div>
+
+                <div class="innovation-card">
+                    <div class="innovation-number">2</div>
+                    <h3 style="color: var(--success); margin-bottom: 1rem;">階層横断的統合</h3>
+                    <div style="line-height: 1.7; color: var(--text);">
+                        <strong>ミクロ:</strong> Hodgkin-Huxley方程式<br>
+                        <strong>メゾ:</strong> 機能地図（Marr）<br>
+                        <strong>マクロ:</strong> 創造過程（國藤）<br><br>
+                        <span style="color: var(--success); font-weight: 600;">→ すべてが情報幾何学で記述可能</span>
+                    </div>
+                </div>
+
+                <div class="innovation-card">
+                    <div class="innovation-number">3</div>
+                    <h3 style="color: var(--success); margin-bottom: 1rem;">東洋と西洋の融合</h3>
+                    <div style="line-height: 1.7; color: var(--text);">
+                        <strong>東洋:</strong> KJ法（ボトムアップ直観）<br>
+                        <strong>西洋:</strong> AI（トップダウン分析）<br>
+                        <strong>統合:</strong> 情報幾何学<br><br>
+                        <span style="color: var(--success); font-weight: 600;">→ 「己を空しうす」= Fisher計量に従う</span>
+                    </div>
+                </div>
+
+                <div class="innovation-card">
+                    <div class="innovation-number">4</div>
+                    <h3 style="color: var(--success); margin-bottom: 1rem;">個人差の定量化</h3>
+                    <div style="line-height: 1.7; color: var(--text);">
+                        <strong>発散型:</strong> 多様体Mの広範囲探索<br>
+                        <strong>収束型:</strong> 早期の測地線収束<br>
+                        <strong>診断:</strong> 軌道の曲率・速度測定<br><br>
+                        <span style="color: var(--success); font-weight: 600;">→ 個別最適化支援が可能</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="math-section" style="background: linear-gradient(135deg, #f0fdfa, #ccfbf1); border-color: var(--success);">
+                <h3 style="color: var(--success);">創造の情報幾何学：統一方程式</h3>
+                
+                <div class="formula" style="border-color: var(--success); border-width: 3px;">
+                    <div class="formula-title" style="color: var(--success); font-size: 1.2rem;">創造過程の基本方程式</div>
+                    <div class="formula-body" style="font-size: 1.05rem;">
+                        <strong>状態空間:</strong> M = {p(x|θ) : θ ∈ Θ}<br>
+                        <strong>計量:</strong> g<sub>ij</sub>(θ) = E[∂log p/∂θ<sub>i</sub> · ∂log p/∂θ<sub>j</sub>]<br>
+                        <strong>動力学:</strong> dθ/dt = -G<sup>-1</sup>(θ) ∇L(θ) + √(2/β) η(t)<br>
+                        <strong>自由エネルギー:</strong> F(θ, β) = -β<sup>-1</sup> log Z(θ)<br>
+                        <strong>相転移:</strong> ∂²F/∂θ² |<sub>θ=θ*</sub> = 0 at β = β<sub>c</sub>
+                    </div>
+                    <div class="formula-explanation" style="color: var(--success); font-weight: 600; font-size: 1rem;">
+                        これ一つで、発散（高β、η大）→ 収束（G<sup>-1</sup>∇L）→ 結晶化（β>βc）の全過程を記述！
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.1)); border-color: var(--success); border-width: 4px;">
+                <strong style="color: #065f46; font-size: 1.3rem;">🎓 30年の研究の統合</strong>
+                <div style="margin-top: 1rem; color: #047857; line-height: 1.8; font-size: 1.05rem;">
+                    <strong>1993年 國藤進:</strong> 発想支援システムの体系化<br>
+                    <strong>1980s- 甘利俊一:</strong> 情報幾何学の創始<br>
+                    <strong>2024-25 LCM:</strong> 幾何学的トランスフォーマーの実装<br>
+                    <strong>2026- 田原真人:</strong> 確率的ネットワーク生成への転換<br><br>
+                    
+                    <span style="font-size: 1.2rem; font-weight: 700; color: var(--success);">
+                        → 情報幾何学により、ついに統一的理論が完成！
+                    </span>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px; border: 3px solid var(--accent);">
+                <h3 style="color: #92400e; margin-bottom: 1rem;">🚀 次の30年へ：研究プログラム</h3>
+                <div style="color: #78350f; line-height: 1.8;">
+                    <strong>Phase 1: 理論完成（2026-2028）</strong><br>
+                    • M⁶⁵空間のFisher計量導出<br>
+                    • 創造過程の相転移理論<br>
+                    • 脳科学データとの対応検証<br><br>
+                    
+                    <strong>Phase 2: AI実装（2028-2030）</strong><br>
+                    • LCMの動的拡張<br>
+                    • リアルタイム創造支援システム<br>
+                    • 個人適応型最適化<br><br>
+                    
+                    <strong>Phase 3: 社会実装（2030-）</strong><br>
+                    • 企業イノベーション支援<br>
+                    • 科学的発見加速<br>
+                    • 創造教育の革新
+                </div>
+            </div>
+
+            <div class="meta" style="border-top: 3px solid var(--accent); padding-top: 1.5rem; margin-top: 2rem;">
+                <strong style="color: var(--primary); font-size: 1.1rem;">統合的フレームワーク提案:</strong> 片山 立 (Ryu Katayama)<br>
+                夢・アーキテクティング工房（Dream Architecting Manufactory） | 公共貨幣フォーラム（Public Money Forum）<br>
+                M⁶⁵統合メタ理論 × 圏論 × 唯識仏教 × システムズエンジニアリング × 情報幾何学<br><br>
+                <em style="color: var(--secondary); font-size: 1.05rem;">
+                    「創造の情報幾何学」— 國藤・甘利・田原、3つの潮流が一つに。解釈から数式へ、30年の夢が現実に。
+                </em>
+            </div>
+        </div>
+    </div>
+
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+</body>
+</html>

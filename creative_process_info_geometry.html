@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創造過程の情報幾何学 - Information Geometry of Creative Processes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Serif+JP:wght@400;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2563eb;
+            --accent: #f59e0b;
+            --accent-red: #dc2626;
+            --bg: #fafbfc;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .slide {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+
+        h1 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .meta {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Title Slide */
+        .title-slide {
+            text-align: center;
+            padding: 4rem 3rem;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.98));
+        }
+
+        .title-slide h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .authors {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .author-card {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .author-card .name {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .author-card .affiliation {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Process Flow */
+        .process-flow {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            align-items: stretch;
+        }
+
+        .process-stage {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .process-stage:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .process-stage.divergent {
+            border-top: 4px solid #10b981;
+        }
+
+        .process-stage.convergent {
+            border-top: 4px solid #3b82f6;
+        }
+
+        .process-stage.crystallization {
+            border-top: 4px solid var(--accent);
+        }
+
+        .process-stage.evaluation {
+            border-top: 4px solid #8b5cf6;
+        }
+
+        .stage-label {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .stage-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--secondary);
+            flex: 0 0 40px;
+        }
+
+        /* Information Geometry Diagram */
+        .manifold-diagram {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            height: 400px;
+        }
+
+        .manifold-surface {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .trajectory {
+            position: absolute;
+            width: 80%;
+            left: 10%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .trajectory-path {
+            stroke: var(--secondary);
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawPath 3s ease-out forwards;
+        }
+
+        @keyframes drawPath {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .phase-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        .phase-marker.divergent {
+            background: #10b981;
+            left: 10%;
+            top: 50%;
+        }
+
+        .phase-marker.convergent {
+            background: #3b82f6;
+            left: 40%;
+            top: 30%;
+        }
+
+        .phase-marker.critical {
+            background: var(--accent);
+            left: 70%;
+            top: 20%;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .phase-label {
+            position: absolute;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.3rem 0.6rem;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Brain Hierarchy */
+        .brain-hierarchy {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .hierarchy-level {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .hierarchy-level.micro {
+            border-left-color: #10b981;
+        }
+
+        .hierarchy-level.meso {
+            border-left-color: #3b82f6;
+        }
+
+        .hierarchy-level.macro {
+            border-left-color: var(--accent);
+        }
+
+        .level-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .level-content {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .level-content code {
+            font-family: 'Source Code Pro', monospace;
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+        }
+
+        /* Integration Framework */
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .integration-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .integration-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+        }
+
+        .card-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .card-content {
+            color: var(--text-light);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .formula-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.9rem;
+            border-radius: 4px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(251, 191, 36, 0.3) 0%, rgba(251, 191, 36, 0) 100%);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* Key Contributions */
+        .contributions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .contribution-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-top: 3px solid var(--accent);
+        }
+
+        .contributor-name {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .contribution-year {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .contribution-text {
+            font-size: 0.9rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        
+        .nav-home-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-home-button:hover {
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+
+        @media (max-width: 1024px) {
+            .process-flow {
+                flex-direction: column;
+            }
+            .arrow {
+                transform: rotate(90deg);
+                flex: 0 0 30px;
+            }
+            .integration-grid {
+                grid-template-columns: 1fr;
+            }
+            .contributions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide">
+            <h1>創造過程の情報幾何学</h1>
+            <p class="subtitle">Information Geometry of Creative Processes<br>解釈的プロセスから数学的定式化へ</p>
+            
+            <div class="authors">
+                <div class="author-card">
+                    <div class="name">國藤 進</div>
+                    <div class="affiliation">北陸先端科学技術大学院大学<br>発想支援システム研究 (1993)</div>
+                </div>
+                <div class="author-card">
+                    <div class="name">甘利 俊一</div>
+                    <div class="affiliation">理化学研究所/東京大学<br>情報幾何学の創始 (1980s-)</div>
+                </div>
+                <div class="author-card">
+                    <div class="name">田原 真人</div>
+                    <div class="affiliation">確率的ネットワーク生成<br>情報幾何学への展開 (2026-)</div>
+                </div>
+            </div>
+            
+            <div class="meta">
+                統合的フレームワーク提案：片山 立 (Ryu Katayama) © 2026<br>
+                30年の研究を情報幾何学で統一する試み
+            </div>
+        </div>
+
+        <!-- Slide 2: Kunifuji Model (1993) -->
+        <div class="slide">
+            <div class="slide-number">2 / 6</div>
+            <h2>🎯 國藤モデル (1993)：創造的問題解決の4段階</h2>
+            
+            <div class="process-flow">
+                <div class="process-stage divergent">
+                    <div class="stage-label">1. 発散的思考</div>
+                    <div class="stage-description">
+                        <strong>問題提起・現状把握</strong><br><br>
+                        • 虚心坦懐に360度から情報収集<br>
+                        • ブレスト4原則：批判厳禁、自由奔放、質より量、結合発展<br>
+                        • 「すべてがある」状態の創出
+                    </div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="process-stage convergent">
+                    <div class="stage-label">2. 収束的思考</div>
+                    <div class="stage-description">
+                        <strong>本質追求</strong><br><br>
+                        • 己を空しうして情報の訴えを聴く<br>
+                        • 非本質的情報の捨象<br>
+                        • すべてを包括する概念の形成<br>
+                        • 本質的仮説の生成
+                    </div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="process-stage crystallization">
+                    <div class="stage-label">3. アイディア結晶化</div>
+                    <div class="stage-description">
+                        <strong>仮説評価・決断</strong><br><br>
+                        • インスピレーション<br>
+                        • 直観的評価<br>
+                        • 最も有効な仮説の採択<br>
+                        • 評価基準の顕在化
+                    </div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="process-stage evaluation">
+                    <div class="stage-label">4. 評価・検証</div>
+                    <div class="stage-description">
+                        <strong>実装と学習</strong><br><br>
+                        • 構想計画・具体策<br>
+                        • 手順計画・実施<br>
+                        • 検証・総括<br>
+                        • 知識の修正と味わい
+                    </div>
+                </div>
+            </div>
+            
+            <div class="meta">
+                <strong>課題:</strong> これまでは人間の内省と解釈に基づくプロセス記述。脳内物理現象（ミクロ・メゾ・マクロ）との接地が不明確。
+            </div>
+        </div>
+
+        <!-- Slide 3: Information Geometry Reinterpretation -->
+        <div class="slide">
+            <div class="slide-number">3 / 6</div>
+            <h2>📐 情報幾何学的再解釈：確率分布の多様体</h2>
+            
+            <div class="manifold-diagram">
+                <svg class="manifold-surface" viewBox="0 0 800 300">
+                    <!-- Background gradient mesh -->
+                    <defs>
+                        <linearGradient id="surfaceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#e0f2fe;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#bfdbfe;stop-opacity:1" />
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- Manifold surface -->
+                    <path d="M 50 250 Q 150 200, 250 180 T 450 140 T 650 80 T 750 50" 
+                          stroke="#94a3b8" stroke-width="1" fill="none" opacity="0.3"/>
+                    <path d="M 50 200 Q 150 150, 250 130 T 450 90 T 650 50 T 750 30" 
+                          stroke="#94a3b8" stroke-width="1" fill="none" opacity="0.3"/>
+                    
+                    <!-- Main trajectory -->
+                    <path class="trajectory-path" 
+                          d="M 80 220 Q 200 180, 350 120 T 680 60" 
+                          stroke="#2563eb" stroke-width="4" fill="none" filter="url(#glow)"/>
+                    
+                    <!-- Phase markers -->
+                    <circle cx="80" cy="220" r="12" fill="#10b981" stroke="white" stroke-width="3"/>
+                    <text x="80" y="255" text-anchor="middle" font-size="14" font-weight="600" fill="#10b981">発散</text>
+                    <text x="80" y="270" text-anchor="middle" font-size="11" fill="#64748b">M全体を探索</text>
+                    
+                    <circle cx="350" cy="120" r="12" fill="#3b82f6" stroke="white" stroke-width="3"/>
+                    <text x="350" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="#3b82f6">収束</text>
+                    <text x="350" y="110" text-anchor="middle" font-size="11" fill="#64748b">測地線に沿う</text>
+                    
+                    <circle cx="680" cy="60" r="15" fill="#f59e0b" stroke="white" stroke-width="3">
+                        <animate attributeName="r" values="15;18;15" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <text x="680" y="35" text-anchor="middle" font-size="14" font-weight="600" fill="#f59e0b">結晶化</text>
+                    <text x="680" y="50" text-anchor="middle" font-size="11" fill="#64748b">相転移点</text>
+                    
+                    <!-- Geodesic line -->
+                    <path d="M 200 180 Q 350 120, 500 80" 
+                          stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,5" fill="none" opacity="0.5"/>
+                    <text x="350" y="160" text-anchor="middle" font-size="12" fill="#f59e0b" font-weight="600">測地線</text>
+                </svg>
+                
+                <div style="margin-top: 2rem; background: white; padding: 1rem; border-radius: 8px;">
+                    <div class="formula-box">
+                        <strong>多様体 M:</strong> M = {p(x|θ) : θ ∈ Θ}<br>
+                        <strong>Fisher計量:</strong> g<sub>ij</sub>(θ) = E[∂log p/∂θ<sub>i</sub> · ∂log p/∂θ<sub>j</sub>]<br>
+                        <strong>自然勾配:</strong> θ<sup>(t+1)</sup> = θ<sup>(t)</sup> - η G<sup>-1</sup>(θ) ∇L(θ)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="integration-grid">
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">🌊</div>
+                        <div class="card-title">発散段階</div>
+                    </div>
+                    <div class="card-content">
+                        パラメータ空間Θの<span class="highlight">広範囲探索</span>。事前分布を一様化（最大エントロピー）し、可能性空間全体をサンプリング。<br><br>
+                        p₀(θ) = Uniform(Θ)
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">🎯</div>
+                        <div class="card-title">収束段階</div>
+                    </div>
+                    <div class="card-content">
+                        多様体M上での<span class="highlight">測地線探索</span>。Fisher計量に基づく自然勾配により、真の距離で最適化。<br><br>
+                        甘利先生の自然勾配法
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">💎</div>
+                        <div class="card-title">結晶化段階</div>
+                    </div>
+                    <div class="card-content">
+                        多様体M上での<span class="highlight">相転移</span>。臨界点βcで自発的対称性の破れ。自由エネルギーF(θ)に鋭い最小値が出現。<br><br>
+                        一つの解への収束
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">✓</div>
+                        <div class="card-title">評価・検証</div>
+                    </div>
+                    <div class="card-content">
+                        実世界データとの<span class="highlight">ベイズ更新</span>。事後分布による信念修正。KLダイバージェンスの計算。<br><br>
+                        p(θ|data) ∝ p(data|θ)p(θ)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="meta">
+                <strong>突破口:</strong> 情報幾何学により、解釈的プロセスが数学的に定式化可能に。Fisher計量が「真の距離」を定義。
+            </div>
+        </div>
+
+        <!-- Slide 4: Brain Hierarchy Integration -->
+        <div class="slide">
+            <div class="slide-number">4 / 6</div>
+            <h2>🧠 脳科学階層との統合：ミクロからマクロへ</h2>
+            
+            <div class="brain-hierarchy">
+                <div class="hierarchy-level micro">
+                    <div class="level-title">
+                        <span style="font-size: 1.5rem;">⚛️</span>
+                        ミクロ（神経細胞）
+                    </div>
+                    <div class="level-content">
+                        <strong>Hodgkin-Huxley方程式</strong><br>
+                        膜電位の動力学<br><br>
+                        
+                        <div class="formula-box">
+                            dV/dt = (I - g_ion)/C<br>
+                            確率的スパイク生成
+                        </div>
+                        
+                        <strong>情報幾何学的解釈:</strong><br>
+                        個々のニューロン = 確率的スパイク生成器<br>
+                        <code>p(spike | input, θ)</code>
+                    </div>
+                </div>
+                
+                <div class="hierarchy-level meso">
+                    <div class="level-title">
+                        <span style="font-size: 1.5rem;">🗺️</span>
+                        メゾ（機能地図）
+                    </div>
+                    <div class="level-content">
+                        <strong>David Marrの視覚処理</strong><br>
+                        2.5D認識、機能分化<br><br>
+                        
+                        <div class="formula-box">
+                            V1 → V4 → IT野<br>
+                            階層的特徴抽出
+                        </div>
+                        
+                        <strong>情報幾何学的解釈:</strong><br>
+                        各機能領域 = 部分多様体<br>
+                        <code>M_V1 → M_V4 → M_IT</code><br>
+                        階層的写像による情報変換
+                    </div>
+                </div>
+                
+                <div class="hierarchy-level macro">
+                    <div class="level-title">
+                        <span style="font-size: 1.5rem;">💡</span>
+                        マクロ（創造過程）
+                    </div>
+                    <div class="level-content">
+                        <strong>國藤モデルの4段階</strong><br>
+                        発散→収束→結晶化→評価<br><br>
+                        
+                        <div class="formula-box">
+                            統合的多様体 M_創造<br>
+                            上での軌道
+                        </div>
+                        
+                        <strong>情報幾何学的解釈:</strong><br>
+                        • 発散 = M全体の探索<br>
+                        • 収束 = 測地線探索<br>
+                        • 結晶化 = 相転移<br>
+                        すべてが同一の数学的言語で記述可能
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 8px; border-left: 4px solid #f59e0b;">
+                <h3 style="color: #92400e; margin-bottom: 1rem;">🔗 階層横断的統合の鍵</h3>
+                <div style="color: #78350f; line-height: 1.8;">
+                    <strong>粗視化（Coarse-graining）による接続:</strong><br>
+                    ミクロな確率過程 → Fisher計量による粗視化 → メゾの機能地図 → さらなる抽象化 → マクロの創造過程<br><br>
+                    <span class="highlight">情報幾何学が「共通言語」として機能</span>し、すべての階層を統一的に記述。
+                </div>
+            </div>
+            
+            <div class="meta">
+                <strong>革新性:</strong> 神経細胞レベルから創造過程まで、情報幾何学という単一の数学的フレームワークで統合可能に。
+            </div>
+        </div>
+
+        <!-- Slide 5: Key Contributions -->
+        <div class="slide">
+            <div class="slide-number">5 / 6</div>
+            <h2>🌟 統合を可能にした3つの貢献</h2>
+            
+            <div class="contributions">
+                <div class="contribution-card">
+                    <div class="contributor-name">國藤 進</div>
+                    <div class="contribution-year">1993年 / JAIST</div>
+                    <div class="contribution-text">
+                        <strong>発想支援システム研究</strong><br><br>
+                        創造的問題解決の4段階プロセスを体系化。発散的思考・収束的思考・アイディア結晶化の概念を明確化。<br><br>
+                        「己を空しうして本質を追求する」という東洋的洞察を、システム工学的に定式化。<br><br>
+                        <span class="highlight">KJ法の計算機支援</span>により、ボトムアップ型収束思考を実装。
+                    </div>
+                </div>
+                
+                <div class="contribution-card">
+                    <div class="contributor-name">甘利 俊一</div>
+                    <div class="contribution-year">1980s- / 理研・東大</div>
+                    <div class="contribution-text">
+                        <strong>情報幾何学の創始</strong><br><br>
+                        確率分布の空間をリーマン多様体として扱う数学的枠組みを確立。Fisher情報計量を導入。<br><br>
+                        <span class="highlight">自然勾配法</span>（1998）により、多様体上での最適化を実現。神経回路網の学習理論に革命。<br><br>
+                        双対接続の理論で、指数型分布族の幾何学的構造を解明。
+                    </div>
+                </div>
+                
+                <div class="contribution-card">
+                    <div class="contributor-name">田原 真人</div>
+                    <div class="contribution-year">2026- / 博士課程</div>
+                    <div class="contribution-text">
+                        <strong>確率的ネットワーク生成への転換</strong><br><br>
+                        複雑系（軌道追跡型）から生成AI（確率的生成型）へのパラダイムシフトを洞察。<br><br>
+                        <span class="highlight">情報幾何学を学ぶ決断</span>により、「創発」を確率分布の多様体上での現象として捉え直す視座を提供。<br><br>
+                        量子力学と大乗仏教の交差点を、情報幾何学的に再解釈。
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.05)); border-radius: 12px; border: 2px solid #3b82f6;">
+                <h3 style="color: #1e40af; margin-bottom: 1rem;">🔄 30年を超えた統合</h3>
+                <div style="color: #1e3a8a; font-size: 1.05rem; line-height: 1.8;">
+                    國藤先生の解釈的プロセスモデル（1993）<br>
+                    + 甘利先生の情報幾何学（1980s-）<br>
+                    + 田原さんの確率的ネットワーク生成パラダイム（2026-）<br>
+                    + LCMの幾何学的トランスフォーマー（2024-2025）<br><br>
+                    <span style="font-size: 1.2rem; font-weight: 700;">→ 創造過程の情報幾何学的統一理論</span>
+                </div>
+            </div>
+            
+            <div class="meta">
+                <strong>意義:</strong> 3つの独立した研究が、情報幾何学という数学的言語によって初めて統合された。
+            </div>
+        </div>
+
+        <!-- Slide 6: Future Directions -->
+        <div class="slide">
+            <div class="slide-number">6 / 6</div>
+            <h2>🚀 今後の展開：創造の情報幾何学</h2>
+            
+            <div class="integration-grid">
+                <div class="integration-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 2rem;">📚</div>
+                        <div>
+                            <div class="card-title" style="font-size: 1.3rem;">統一理論の構築</div>
+                            <div style="font-size: 0.9rem; color: #64748b;">Theory Development</div>
+                        </div>
+                    </div>
+                    <div class="card-content" style="font-size: 1rem; margin-top: 1rem;">
+                        <strong>「創造の情報幾何学」（Creative Information Geometry）の確立</strong><br><br>
+                        • M⁶⁵理論の30次元統合空間にFisher計量を定義<br>
+                        • 発散・収束・結晶化の厳密な数学的定式化<br>
+                        • 相転移理論との接続（秩序パラメータ、臨界指数）<br>
+                        • 脳科学データ（fMRI）の多様体解析による検証
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon">🔬</div>
+                        <div class="card-title">実証研究</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>KJ法セッションの解析</strong><br>
+                        • カード配置の軌道データ収集<br>
+                        • Fisher計量の実測<br>
+                        • 測地線からの乖離度測定<br><br>
+                        
+                        <strong>創造課題中の脳活動</strong><br>
+                        • 発散→収束→結晶化の神経基盤<br>
+                        • 多様体上の軌道として可視化
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon">🤖</div>
+                        <div class="card-title">AI実装</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>LCMの拡張</strong><br>
+                        • 時系列GT（動的生成）<br>
+                        • 相転移検出アルゴリズム<br>
+                        • 最適誘導システム<br><br>
+                        
+                        <strong>Human-AI協調</strong><br>
+                        • 個人の思考特性診断<br>
+                        • リアルタイム軌道フィードバック<br>
+                        • 協調的優雅な劣化（INCOSE論文）
+                    </div>
+                </div>
+                
+                <div class="integration-card">
+                    <div class="card-header">
+                        <div class="card-icon">🌏</div>
+                        <div class="card-title">社会実装</div>
+                    </div>
+                    <div class="card-content">
+                        <strong>企業イノベーション支援</strong><br>
+                        • 商品開発プロセスの最適化<br>
+                        • チーム創造性の定量評価<br><br>
+                        
+                        <strong>科学的発見支援</strong><br>
+                        • 研究仮説生成の効率化<br>
+                        • 学際的統合の促進<br><br>
+                        
+                        <strong>教育への応用</strong><br>
+                        • 創造的思考教育プログラム<br>
+                        • 個別最適化学習支援
+                    </div>
+                </div>
+                
+                <div class="integration-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.05)); border-color: #f59e0b;">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706); font-size: 2rem;">💡</div>
+                        <div>
+                            <div class="card-title" style="font-size: 1.3rem; color: #92400e;">なぜこれが革命的か</div>
+                            <div style="font-size: 0.9rem; color: #78350f;">Revolutionary Impact</div>
+                        </div>
+                    </div>
+                    <div class="card-content" style="margin-top: 1rem; color: #78350f;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; font-size: 0.95rem;">
+                            <div>
+                                <strong>1. 階層横断的統合</strong><br>
+                                神経細胞→機能地図→創造過程を単一の数学的言語（情報幾何学）で記述
+                            </div>
+                            <div>
+                                <strong>2. 東洋と西洋の融合</strong><br>
+                                KJ法（東洋的直観）とAI（西洋的分析）を情報幾何学が統一
+                            </div>
+                            <div>
+                                <strong>3. 予測・制御・最適化</strong><br>
+                                創造過程を数式化することで、科学的な支援設計が可能に
+                            </div>
+                            <div>
+                                <strong>4. 個人差の定量化</strong><br>
+                                多様体M上での軌道の違いとして、思考スタイルを測定・支援
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="meta" style="border-top: 2px solid var(--accent); padding-top: 1.5rem; margin-top: 2rem;">
+                <strong style="color: var(--primary); font-size: 1.1rem;">統合的フレームワーク提案:</strong> 片山 立 (Ryu Katayama)<br>
+                夢・アーキテクティング工房（Dream Architecting Manufactory） | 公共貨幣フォーラム（Public Money Forum）<br>
+                M⁶⁵統合メタ理論 × 圏論 × 唯識仏教 × システムズエンジニアリング<br><br>
+                <em>「創造の情報幾何学」— 30年の研究を統一し、次の30年への扉を開く</em>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add smooth reveal animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.slide').forEach(slide => {
+            slide.style.opacity = '0';
+            slide.style.transform = 'translateY(30px)';
+            slide.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(slide);
+        });
+
+        // Trigger first slide immediately
+        setTimeout(() => {
+            document.querySelector('.slide').style.opacity = '1';
+            document.querySelector('.slide').style.transform = 'translateY(0)';
+        }, 100);
+    </script>
+
+        <!-- ナビゲーション：目次に戻る -->
+        <div style="background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 20px; padding: 3rem; margin: 4rem 0; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.1);">
+            <a href="index.html" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 1.2rem 3rem; border-radius: 16px; text-decoration: none; font-weight: 700; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); font-family: 'Noto Sans JP', sans-serif;">
+                ← 研究目次に戻る
+            </a>
+        </div>
+
+</body>
+</html>
